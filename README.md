@@ -113,7 +113,7 @@ the folders you chose, which can be outside the vault.
 ## For your agent and your terminal
 
 ```sh
-npm install --global github:adityabrabb/dimaag
+npm install --global https://github.com/adityabrabb/dimaag/releases/latest/download/dimaag.tgz
 
 dimaag fill     --vault ~/my-brain --model haiku --chats ~/.claude/projects \
                 --projects ~/code --notes ~/transcripts

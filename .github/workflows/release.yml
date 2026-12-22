@@ -20,16 +20,21 @@ jobs:
       - run: npm run verify
       - name: The tag must match the manifest
         run: test "$(node -p "require('./manifest.json').version")" = "$GITHUB_REF_NAME"
+      - name: Pack the command line, so that nobody has to build it
+        run: |
+          npm pack --ignore-scripts
+          mv dimaag-*.tgz dist/dimaag.tgz
       - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/main.js
             dist/styles.css
             dist/dimaag.mjs
+            dist/dimaag.tgz
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME"
           --generate-notes dist/main.js dist/manifest.json dist/styles.css
-          dist/dimaag.mjs
+          dist/dimaag.mjs dist/dimaag.tgz
