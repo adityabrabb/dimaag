@@ -113,3 +113,12 @@ test('leaves code and counts alone', () => {
       assert.equal(hideSecrets(fine), fine);
    }
 });
+
+test('masks the keys of smaller services', () => {
+   for (const start of [`${'SG'}.${FAKE.slice(0, 22)}.`, `dop${'_v1_'}`,
+      `shpat${'_'}`, `pypi${'-'}`, `xai${'-'}`, `r8${'_'}`, `re${'_'}`,
+      `Account${'Key='}`]) {
+      const out = hideSecrets(`use ${start}${FAKE} here`);
+      assert.ok(!out.includes(FAKE) && out.endsWith(' here'), out);
+   }
+});

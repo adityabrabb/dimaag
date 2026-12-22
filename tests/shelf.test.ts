@@ -104,3 +104,13 @@ test('a name written another way finds the same note', async () => {
    assert.deepEqual(await store.list(), ['Projects/kite-shop.md']);
    assert.match(await store.read('Projects/kite-shop.md') ?? '', /Bob/);
 });
+
+test('words typed while a refresh runs save a note from the bin', async () => {
+   const store = new MemoryStore();
+   await run(store, 'Kite');
+   const shelf = await Shelf.open(store);
+   const note = await store.read('Projects/Kite.md') ?? '';
+   await store.write('Projects/Kite.md', `${note}\nTyped just now.\n`);
+   await shelf.sweep();
+   assert.match(await store.read('Projects/Kite.md') ?? '', /just now/);
+});

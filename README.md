@@ -156,6 +156,17 @@ node scripts/install.mjs <vault>    # copy the plugin into a vault
 Obsidian. `src/plugin` draws the head, and `src/cli` is the terminal and the
 MCP server.
 
+## Its helpers
+
+Made on the way, and useful without it:
+
+- [Chup](https://github.com/adityabrabb/chup) hides passwords in any text
+  before you give it to an AI.
+- [Chugli](https://github.com/adityabrabb/chugli) finds what a public
+  repository gives away about you.
+- [Todphod](https://github.com/adityabrabb/todphod) takes back your changes one
+  at a time and shows which ones no test would miss.
+
 ## Thanks
 
 - **The head** is *The Symbolical Head, illustrating all the phrenological
