@@ -160,11 +160,11 @@ MCP server.
 
 Made on the way, and useful without it:
 
-- [Chup](https://github.com/adityabrabb/chup) hides passwords in any text
+- [Lowkey](https://github.com/adityabrabb/lowkey) hides passwords in any text
   before you give it to an AI.
-- [Chugli](https://github.com/adityabrabb/chugli) finds what a public
+- [Rapsheet](https://github.com/adityabrabb/rapsheet) finds what a public
   repository gives away about you.
-- [Todphod](https://github.com/adityabrabb/todphod) takes back your changes one
+- [Crashout](https://github.com/adityabrabb/crashout) takes back your changes one
   at a time and shows which ones no test would miss.
 
 ## Thanks
