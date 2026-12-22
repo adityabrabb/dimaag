@@ -1,0 +1,171 @@
+![A drawn head split into parts named Projects, Lessons, People and more. It answers a question, shows the notes it used, and opens up to show the projects inside.](docs/demo.gif)
+
+# Dimaag दिमाग़
+
+**A second brain that fills itself.** Dimaag (di-MAAG, Hindi for *brain*)
+reads the AI chats, projects and saved videos you already have and writes them
+up as linked notes in [Obsidian](https://obsidian.md). Then it draws them as an
+1842 head you can talk to.
+
+Phrenology was nonsense: bumps on a skull say nothing about anybody. This head
+is measured from your notes, so a big *Lessons* means you really did learn a
+lot the hard way.
+
+## What it does
+
+- **Fills itself.** Point it at your Claude Code chats, a folder of projects
+  and a folder of notes or transcripts. It files what it finds under Projects,
+  People, Ideas, Lessons, Tools, Saves, Deadlines, Money, Taste, Goals and
+  Days.
+- **Tells you what you forgot you had.** A video you saved in April is the
+  answer to a problem you typed in November. Dimaag puts the two side by side
+  and quotes both.
+- **Answers with sources.** Ask it anything. Each number in the answer opens
+  the note it came from.
+- **Starts your day.** What is due, what you left open, and what you forgot.
+- **Remembers for your AI too.** Claude Code, or any agent that speaks MCP, can
+  search the same brain. The head lights up when it does.
+- **Is only a folder of Markdown.** No account and no database. Delete the
+  plugin and the notes are still yours.
+
+![The head says: you forgot you had this. Soak the kite spars overnight and rub them with linseed oil. Two quotes below prove it.](docs/forgot.png)
+
+## Install
+
+You need Obsidian on a computer, and one of these to do the thinking:
+
+- [Claude Code](https://claude.com/claude-code), signed in. The best notes.
+- [Ollama](https://ollama.com). Free and offline, with simpler notes.
+- Nothing. Dimaag then files by rule and answers with quotes.
+
+**With BRAT.** Install the BRAT plugin, choose *Add beta plugin* and enter
+`adityabrabb/dimaag`.
+
+**By hand.** Download `main.js`, `manifest.json` and `styles.css` from the
+[latest release](https://github.com/adityabrabb/dimaag/releases/latest) into
+`<your vault>/.obsidian/plugins/dimaag/`, then switch Dimaag on under
+*Settings → Community plugins*.
+
+Click the brain icon, choose what it may read, and press **Fill my head**.
+
+The first fill takes a few minutes. After that, a refresh only reads what
+changed.
+
+**Only want a look?** Open the folder `demo/brain` as a vault. It belongs to
+Mira, who sells kites and does not exist. No model is set there, so it answers
+in quotes and sends nothing. To watch a new vault fill itself from her chats,
+projects and notes, install the command line below and run this here:
+
+```sh
+dimaag fill --vault ~/mira --owner Mira --model haiku \
+            --chats demo/life/chats --projects demo/life/projects \
+            --notes demo/life/saves --notes demo/life/notes
+```
+
+## What leaves your computer
+
+Nothing is read until you press the button or run `dimaag fill`, and then only
+the folders you chose, which can be outside the vault.
+
+| Who does the thinking | What is sent |
+|---|---|
+| Claude | To Anthropic, through your own Claude Code login: the text being read, your name, the names of your projects, what you wrote in your notes, and each question with the notes that match it |
+| Ollama | Nothing. Models that run on Ollama's own servers are refused |
+| Nobody | Nothing |
+
+- **An agent you connect is a separate choice.** Give Claude Code or another
+  online agent the tools or the skill below, and whatever it reads from the
+  brain goes to the company behind it, whoever does the thinking here.
+- **From chats** it takes what you typed or pasted, the end of each reply, and
+  the summary Claude Code writes when a chat grows too long. The files and commands
+  your agent ran are skipped, though a summary can mention them.
+- **From projects** it takes the README, the names of files and packages, the
+  repository's address and recent commit messages, not your code.
+- **Keys, tokens and passwords are masked** before a model or an agent sees
+  anything. This works by pattern, so one with nothing to give it away, such
+  as a password alone on a line, can slip through.
+- **Phone numbers and addresses** are sent like any other text. The model is
+  told to keep them out of the notes, which is a request, not a guarantee. With
+  nobody thinking, they are copied as they are.
+- **It starts two programs:** `git`, to read history, and `claude`, when you
+  chose Claude.
+- **The hidden folder `.dimaag`** in your vault holds the settings, the
+  model's answers and your last 200 questions. If you sync or publish the
+  vault, they go along.
+- No telemetry, no ads, and no server of mine.
+
+## What it does to your notes
+
+- Dimaag writes inside one marked block in each note and keeps five properties
+  at the top: `kind`, `aliases`, `first`, `updated` and `facts`. An alias you
+  add there yourself is replaced at the next refresh. The rest is yours. It
+  never changes a word of it, and your words win when the two disagree.
+- In a vault you already use, the plugin keeps to one folder of its own. The
+  command line does not, so give it a folder made for the brain.
+- Every fact has its date and where it came from.
+- A note is removed only when nothing stands behind it any more and you wrote
+  nothing in it. It goes to the bin you chose in Obsidian, or to the vault's
+  `.trash` folder from the command line.
+- When something cannot be read, it says so and keeps the old notes.
+
+![A note about the kite shop, with what is true right now, what is coming up and what is still open](docs/note.png)
+
+## For your agent and your terminal
+
+```sh
+npm install --global github:adityabrabb/dimaag
+
+dimaag fill     --vault ~/my-brain --model haiku --chats ~/.claude/projects \
+                --projects ~/code --notes ~/transcripts
+dimaag ask      "what did I decide about pricing?" --vault ~/my-brain
+dimaag today    --vault ~/my-brain
+dimaag remember "The client wants blue, not green." --vault ~/my-brain
+```
+
+To let Claude Code search the brain by itself:
+
+```sh
+claude mcp add --scope user dimaag -- dimaag mcp --vault ~/my-brain
+```
+
+That adds four tools: `brain_ask`, `brain_read`, `brain_today` and
+`brain_remember`. What your agent remembers waits in the inbox until the next
+refresh. Prefer a skill? Copy `skill/` to `~/.claude/skills/dimaag/`.
+
+**Code maps.** If you use [Graphify](https://github.com/Graphify-Labs/graphify),
+give Dimaag the folder that holds its output. Each project's note then says how
+large the code is and what most of it hangs off.
+
+## Put your own face on it
+
+Save a `head.json` in the `.dimaag` folder of your vault and that head is used
+in place of the 1842 one: a few SVG paths, the outline of the skull, and where
+the eye and mouth are. [`portrait.ts`](src/plugin/portrait.ts) describes every
+part. *Save as picture* turns the result into a poster with your name, the day
+and the counts on it, and never the title of a note.
+
+## Build it
+
+```sh
+npm ci
+npm run verify                      # types, lint, tests, build
+node scripts/install.mjs <vault>    # copy the plugin into a vault
+```
+
+`src/core` does the reading, filing and linking and knows nothing about
+Obsidian. `src/plugin` draws the head, and `src/cli` is the terminal and the
+MCP server.
+
+## Thanks
+
+- **The head** is *The Symbolical Head, illustrating all the phrenological
+  developements of the human head*, Fowler & Strachan, 1842, from the
+  [Library of Congress](https://lccn.loc.gov/90713998). Public domain,
+  mirrored and traced.
+- **The type** is Rozha One and IM Fell English, both under the SIL Open Font
+  License. The licences are in `art/fonts`.
+- **The ideas** owe a lot to [GBrain](https://github.com/garrytan/gbrain) and
+  Graphify. Dimaag is not affiliated with or endorsed by either of them, or by
+  Obsidian or Anthropic.
+
+MIT licence.

@@ -1,0 +1,7 @@
+{"type":"ai-title","aiTitle":"Morning wind message"}
+{"type":"user","timestamp":"2026-05-03T10:01:00.000Z","message":{"content":"i want one message in the morning if the wind is good for flying. between 12 and 20 km/h at the riverfront. no app please, i have enough apps"}}
+{"type":"assistant","timestamp":"2026-05-03T10:02:00.000Z","message":{"content":[{"type":"text","text":"A small script checks the forecast at 6:30 and sends one message."}]}}
+{"type":"user","timestamp":"2026-05-20T10:03:00.000Z","message":{"content":"the forecast says 15 but at the river it is more like 22. every time. dev checked with his meter"}}
+{"type":"assistant","timestamp":"2026-05-20T10:04:00.000Z","message":{"content":[{"type":"text","text":"I can add a fixed correction for the river once we know the difference on a few days."}]}}
+{"type":"user","timestamp":"2026-06-01T10:05:00.000Z","message":{"content":"dev measured four mornings, the river is always 6 to 8 km/h stronger. add 7. dev is lending me the meter until january"}}
+{"type":"assistant","timestamp":"2026-06-01T10:06:00.000Z","message":{"content":[{"type":"text","text":"The script now adds 7 km/h for the riverfront."}]}}

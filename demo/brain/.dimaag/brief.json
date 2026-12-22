@@ -1,0 +1,152 @@
+{
+ "due": [
+  {
+   "date": "2027-01-03",
+   "what": "Deliver the cafe signs to Farida. The cafe opens 5 January 2027.",
+   "page": "cafe-signs"
+  },
+  {
+   "date": "2027-01-10",
+   "what": "You borrowed Dev's wind meter and must give it back by 10 January 2027.",
+   "page": "Dev's wind meter"
+  },
+  {
+   "date": "2027-01-11",
+   "what": "Kite-shop orders close so parcels arrive before Uttarayan on 14 January 2027.",
+   "page": "kite-shop"
+  }
+ ],
+ "open": [
+  {
+   "what": "Finish the window sign. Your long strokes still wobble on glass.",
+   "page": "cafe-signs",
+   "last": "2026-12-22"
+  },
+  {
+   "what": "Fix the bamboo spars so the large size can come back.",
+   "page": "kite-shop",
+   "last": "2026-12-22"
+  },
+  {
+   "what": "Add the size guide page, with one photo of a person holding each size.",
+   "page": "kite-shop",
+   "last": "2026-12-22"
+  },
+  {
+   "what": "Fix the bug where the bot forgets the whole order if a customer sends a photo mid-chat.",
+   "page": "lantern-bot",
+   "last": "2026-12-22"
+  },
+  {
+   "what": "Finish the lantern-bot before next Diwali.",
+   "page": "lantern-bot",
+   "last": "2026-12-22"
+  },
+  {
+   "what": "Record the remaining 26 patterns.",
+   "page": "loom-notes",
+   "last": "2026-12-22"
+  }
+ ],
+ "leads": [
+  {
+   "a": "Bending bamboo without cracks",
+   "b": "kite-shop",
+   "why": "Soak the spars overnight, rub them with linseed oil, and let them rest a day before tying, so the large-size bamboo stops cracking on launch.",
+   "quoteA": "Soak bamboo strips overnight, rub them with linseed oil, and rest a day before tying, since dry bamboo snaps.",
+   "quoteB": "The large size is paused because the bamboo spars crack when dry on launch, and the size guide page is still missing.",
+   "score": 100
+  },
+  {
+   "a": "Riso ink rubs off at folds",
+   "b": "kite-zine",
+   "why": "Print the fold lines without ink, or seal them with thin wax, so the riso-printed kite zine doesn't rub off where it folds into a kite.",
+   "quoteA": "Riso ink never fully dries and rubs off along folds, so print fold lines without ink or seal them with thin wax.",
+   "quoteB": "Your next zine is about kites, and it should fold out into a real kite you can fly.",
+   "score": 99
+  },
+  {
+   "a": "Painting on glass technique",
+   "b": "cafe-signs",
+   "why": "Use the long-stroke method (pull toward you, paint from the shoulder, rest your little finger on a mahl stick) to stop the window sign wobbling on glass.",
+   "quoteA": "Pull the brush toward you, paint long strokes from the shoulder, rest your little finger on a mahl stick",
+   "quoteB": "Your long strokes still wobble on glass.",
+   "score": 98
+  },
+  {
+   "a": "Shop window needs one big thing",
+   "b": "cafe-signs",
+   "why": "Plan the cafe window sign around one large element and one moving element, and cut everything else, before you paint the last board.",
+   "quoteA": "A shop window needs one big thing and one moving thing, since everything else is noise.",
+   "quoteB": "You finished boards two and three, so only the window sign is left.",
+   "score": 97
+  },
+  {
+   "a": "Saving chatbot answers to a database",
+   "b": "lantern-bot",
+   "why": "Save the lantern order to the database after each chat step, so a photo sent mid-chat can't wipe the customer's order.",
+   "quoteA": "Write each chatbot answer to the database before asking the next question, so a photo or restart changes nothing.",
+   "quoteB": "Fix the bug where the bot forgets the whole order if a customer sends a photo mid-chat.",
+   "score": 96
+  },
+  {
+   "a": "Recording older people through their hands",
+   "b": "loom-notes",
+   "why": "Ask Nani to show each weaving pattern with her hands at the loom rather than explain it, so the recordings capture the stories too.",
+   "quoteA": "Start with older people's hands, ask them to show rather than tell, and the stories come by themselves.",
+   "quoteB": "You are recording Nani explaining her village's weaving patterns, each with a drawing.",
+   "score": 95
+  },
+  {
+   "a": "Wind strength near wide rivers",
+   "b": "wind-log",
+   "why": "Raise the forecast's wind band by about a third for riverfront readings, so wind-log's 12 to 20 km/h alert matches what you'll actually feel on the water.",
+   "quoteA": "Wind over open water is stronger, so near a wide river expect a third more than the forecast.",
+   "quoteB": "wind-log reads the forecast each morning and sends you one message when riverfront wind is 12 to 20 km/h",
+   "score": 94
+  },
+  {
+   "a": "Sunday window sign workshops",
+   "b": "Live from the studio",
+   "why": "Count the Sunday window-sign workshops (eight people at 900 rupees each) as steady studio income toward living from the studio by end of 2027.",
+   "quoteA": "Sunday window sign workshops for eight people at 900 rupees each.",
+   "quoteB": "You want to live from the studio by the end of 2027, without the part-time job.",
+   "score": 92
+  },
+  {
+   "a": "Drawing products beside everyday objects",
+   "b": "kite-shop",
+   "why": "Add a person beside each size on the kite-shop size guide, as the drawing trick does for products, so buyers can judge scale and returns drop.",
+   "quoteA": "Draw the product next to a person, a door and a bicycle; one such drawing cut returns from nine to three percent.",
+   "quoteB": "Add the size guide page, with one photo of a person holding each size.",
+   "score": 91
+  },
+  {
+   "a": "Dev's wind meter",
+   "b": "wind-log",
+   "why": "Before the meter goes back to Dev by 10 January, use it to check wind-log's morning forecast against real riverfront wind.",
+   "quoteA": "You borrowed Dev's wind meter and must give it back by 10 January 2027.",
+   "quoteB": "You asked for one morning message on whether riverfront wind suits flying",
+   "score": -7
+  }
+ ],
+ "built": "2026-12-22T13:42:54.732Z",
+ "sources": {
+  "chats": 7,
+  "projects": 7,
+  "saves": 10
+ },
+ "counts": {
+  "project": 9,
+  "person": 5,
+  "idea": 3,
+  "lesson": 12,
+  "tool": 3,
+  "save": 9,
+  "event": 0,
+  "money": 2,
+  "taste": 4,
+  "goal": 3,
+  "day": 13
+ }
+}

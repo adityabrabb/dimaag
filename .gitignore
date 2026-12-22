@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.obsidian/
+*.tmp
+
+# A brain is private. Only Mira's, in demo/, belongs in this repository,
+# so a vault opened right here is never picked up by "git add".
+/.dimaag/
+/Dimaag/
+/Inbox.md
+/Projects/
+/People/
+/Ideas/
+/Lessons/
+/Tools/
+/Saves/
+/Deadlines/
+/Money/
+/Taste/
+/Goals/
+/Days/
+head.json
+My head.png
+demo/brain/Inbox.md
+demo/brain/.dimaag/cache/
+demo/brain/.dimaag/activity.jsonl

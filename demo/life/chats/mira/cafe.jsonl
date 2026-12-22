@@ -1,0 +1,8 @@
+{"type":"ai-title","aiTitle":"Signs for the cafe"}
+{"type":"user","timestamp":"2026-10-14T10:01:00.000Z","message":{"content":"farida wants three menu boards and a window sign for her cafe. she will pay 14,000 rupees, half first. she opens the new room on 5 january"}}
+{"type":"assistant","timestamp":"2026-10-14T10:02:00.000Z","message":{"content":[{"type":"text","text":"I wrote a one page quote: 14,000 rupees, 7,000 up front, delivery by 3 January 2027."}]}}
+{"type":"user","timestamp":"2026-10-20T10:03:00.000Z","message":{"content":"she paid the 7,000. she wants gujarati bigger than english, and no chalkboard look, she hates chalkboards. me too honestly"}}
+{"type":"user","timestamp":"2026-11-03T10:04:00.000Z","message":{"content":"first board is done. lesson: prime the plywood twice, the enamel soaked in and went dull on the first try and i lost a day"}}
+{"type":"assistant","timestamp":"2026-11-03T10:05:00.000Z","message":{"content":[{"type":"text","text":"Saved the steps: two coats of primer, sand, then enamel."}]}}
+{"type":"user","timestamp":"2026-12-05T10:06:00.000Z","message":{"content":"boards two and three are done. the window sign is left. my long strokes still wobble on glass"}}
+{"type":"assistant","timestamp":"2026-12-05T10:07:00.000Z","message":{"content":[{"type":"text","text":"The window sign is the last piece, due with the rest on 3 January."}]}}

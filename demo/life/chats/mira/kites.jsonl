@@ -1,0 +1,12 @@
+{"type":"ai-title","aiTitle":"Kite shop before Uttarayan"}
+{"type":"user","timestamp":"2026-11-08T10:01:00.000Z","message":{"content":"the kite shop needs to be ready before uttarayan, that is 14 january. orders have to close on 11 january or the parcels come late"}}
+{"type":"assistant","timestamp":"2026-11-08T10:02:00.000Z","message":{"content":[{"type":"text","text":"Orders now close by themselves on 11 January 2027, with a note on every product page."}]}}
+{"type":"user","timestamp":"2026-11-08T10:03:00.000Z","message":{"content":"good. rohan says he can give ripstop nylon at 210 rupees a metre if i take 40 metres. paper kites tear the second they get damp, three people complained"}}
+{"type":"assistant","timestamp":"2026-11-08T10:04:00.000Z","message":{"content":[{"type":"text","text":"I added a nylon version of the four best sellers, priced 180 rupees above paper."}]}}
+{"type":"user","timestamp":"2026-11-12T10:05:00.000Z","message":{"content":"the bamboo spars crack on launch when it is dry. dev broke two on sunday. no idea how to fix that yet"}}
+{"type":"assistant","timestamp":"2026-11-12T10:06:00.000Z","message":{"content":[{"type":"text","text":"I noted it as an open problem and paused the large size until the spars hold."}]}}
+{"type":"user","timestamp":"2026-11-12T10:07:00.000Z","message":{"content":"also never put a countdown timer on the shop again, it looked like a scam site. i took it off and sales went up"}}
+{"type":"user","timestamp":"2026-11-20T10:08:00.000Z","message":{"content":"we passed 41 orders. the size guide page is still missing, people keep asking what a 60 cm kite looks like next to a person"}}
+{"type":"assistant","timestamp":"2026-11-20T10:09:00.000Z","message":{"content":[{"type":"text","text":"I drafted the size guide, it needs one photo of a person holding each size."}]}}
+{"type":"user","timestamp":"2026-12-02T10:10:00.000Z","message":{"content":"decided: no discounts for uttarayan. i would rather put a free spool of thread in each parcel, costs me 22 rupees"}}
+{"type":"assistant","timestamp":"2026-12-02T10:11:00.000Z","message":{"content":[{"type":"text","text":"Every order now shows the free spool of thread."}]}}

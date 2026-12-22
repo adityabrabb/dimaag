@@ -1,0 +1,7 @@
+{"type":"ai-title","aiTitle":"Lantern order bot"}
+{"type":"user","timestamp":"2026-09-05T10:01:00.000Z","message":{"content":"make a whatsapp bot that takes lantern orders. size, colour, address. diwali orders drove me mad, i answered 60 messages by hand"}}
+{"type":"assistant","timestamp":"2026-09-05T10:02:00.000Z","message":{"content":[{"type":"text","text":"The bot asks three questions and writes the order to a small database."}]}}
+{"type":"user","timestamp":"2026-09-18T10:03:00.000Z","message":{"content":"it breaks when someone sends a photo. it just starts again from the first question"}}
+{"type":"assistant","timestamp":"2026-09-18T10:04:00.000Z","message":{"content":[{"type":"text","text":"Photos reset the conversation. The fix is to save each step before asking the next."}]}}
+{"type":"user","timestamp":"2026-10-01T10:05:00.000Z","message":{"content":"leave it for now, the cafe pays and this does not. i will finish it before next diwali"}}
+{"type":"assistant","timestamp":"2026-10-01T10:06:00.000Z","message":{"content":[{"type":"text","text":"Parked, with the photo bug written down."}]}}

@@ -1,0 +1,6 @@
+{"type":"ai-title","aiTitle":"Sensors for the balcony"}
+{"type":"user","timestamp":"2026-07-11T10:01:00.000Z","message":{"content":"the esp32 on the balcony eats a battery in four days. it should last a whole summer"}}
+{"type":"assistant","timestamp":"2026-07-11T10:02:00.000Z","message":{"content":[{"type":"text","text":"It never slept between readings. It now sleeps for an hour each time."}]}}
+{"type":"user","timestamp":"2026-07-25T10:03:00.000Z","message":{"content":"battery is still at 90 percent after two weeks, that did it. the basil sensor reads wet all the time though, i think it is rusty"}}
+{"type":"assistant","timestamp":"2026-07-25T10:04:00.000Z","message":{"content":[{"type":"text","text":"The bare metal probe corroded. A capacitive probe has no exposed metal."}]}}
+{"type":"user","timestamp":"2026-08-06T10:05:00.000Z","message":{"content":"bought capacitive probes, 85 rupees each, 11 of them. no rust so far. never buying the cheap metal ones again"}}

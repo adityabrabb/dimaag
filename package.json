@@ -1,0 +1,60 @@
+{
+   "name": "dimaag",
+   "version": "0.1.0",
+   "description": "A second brain that fills itself from your AI chats, projects and saved videos. Lives in Obsidian as plain Markdown.",
+   "type": "module",
+   "license": "MIT",
+   "author": "adityabrabb",
+   "homepage": "https://github.com/adityabrabb/dimaag#readme",
+   "repository": {
+      "type": "git",
+      "url": "git+https://github.com/adityabrabb/dimaag.git"
+   },
+   "bugs": "https://github.com/adityabrabb/dimaag/issues",
+   "bin": {
+      "dimaag": "dist/dimaag.mjs"
+   },
+   "files": [
+      "dist",
+      "skill",
+      "README.md",
+      "LICENSE"
+   ],
+   "engines": {
+      "node": ">=20"
+   },
+   "keywords": [
+      "second-brain",
+      "obsidian",
+      "obsidian-plugin",
+      "claude-code",
+      "mcp",
+      "knowledge-base",
+      "pkm",
+      "markdown",
+      "graphify"
+   ],
+   "scripts": {
+      "build": "node scripts/build.mjs",
+      "check": "tsc --noEmit",
+      "lint": "eslint .",
+      "test": "node --import tsx --test tests/*.test.ts",
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "prepare": "npm run build"
+   },
+   "devDependencies": {
+      "@types/d3-hierarchy": "^3.1.7",
+      "@types/node": "^26.6.12",
+      "esbuild": "^0.28.2",
+      "eslint": "^9.39.5",
+      "eslint-plugin-obsidianmd": "^0.6.0",
+      "obsidian": "^1.16.0",
+      "tsx": "^4.23.16",
+      "typescript": "^6.0.3",
+      "typescript-eslint": "^8.77.0"
+   },
+   "dependencies": {
+      "d3-hierarchy": "^3.1.3",
+      "d3-voronoi-treemap": "^1.1.2"
+   }
+}
