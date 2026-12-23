@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { readChat } from '../src/core/chats';
 
-const folder = await mkdtemp(join(tmpdir(), 'dimaag-chats-'));
+const folder = await mkdtemp(join(tmpdir(), 'neurodrill-chats-'));
 after(() => rm(folder, { recursive: true, force: true }));
 
 /** Write log records to a file and read them as a chat. */

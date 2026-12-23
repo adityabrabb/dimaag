@@ -4,8 +4,8 @@ first: 2026-10-19
 updated: 2026-10-19
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > A shop window needs one big thing and one moving thing, since everything else is noise.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-10-19]] Learned: A shop window needs one big thing and one moving thing, since everything else is noise. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

@@ -1,6 +1,6 @@
 // The settings tab.
 import { PluginSettingTab, Setting, type App } from 'obsidian';
-import type DimaagPlugin from './main';
+import type NeurodrillPlugin from './main';
 import { modelField, nameField, sourceFields } from './setup';
 
 /** Settings saved by Obsidian. The rest lives next to the notes. */
@@ -11,8 +11,8 @@ export interface PluginData {
 }
 
 /** Where the person changes what is read and who thinks. */
-export class DimaagSettings extends PluginSettingTab {
-   constructor(app: App, private plugin: DimaagPlugin) {
+export class NeurodrillSettings extends PluginSettingTab {
+   constructor(app: App, private plugin: NeurodrillPlugin) {
       super(app, plugin);
    }
 

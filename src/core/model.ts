@@ -49,7 +49,7 @@ class ClaudeModel implements Model {
    async ask(system: string, prompt: string): Promise<string> {
       // ----- An empty folder and no settings keep the user's own rules,
       // ----- hooks and tools out of these small background questions.
-      const cwd = join(tmpdir(), 'dimaag-empty');
+      const cwd = join(tmpdir(), 'neurodrill-empty');
       await mkdir(cwd, { recursive: true });
       const args = ['-p', '--model', this.name, '--output-format', 'json',
          '--tools', '', '--setting-sources', '', '--strict-mcp-config',

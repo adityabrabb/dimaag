@@ -4,8 +4,8 @@ first: 2026-08-03
 updated: 2026-08-03
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > [[Riso ink]] never fully dries and rubs off along folds, so print fold lines without ink or seal them with thin wax.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-08-03]] Learned: [[Riso ink]] never fully dries and rubs off along folds, so print fold lines without ink or seal them with thin wax. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

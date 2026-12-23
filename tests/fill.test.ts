@@ -10,7 +10,7 @@ import { inboxPages, remember } from '../src/core/remember';
 import type { Config } from '../src/core/types';
 import { MemoryStore, ScriptedModel } from './helpers';
 
-const root = await mkdtemp(join(tmpdir(), 'dimaag-fill-'));
+const root = await mkdtemp(join(tmpdir(), 'neurodrill-fill-'));
 after(() => rm(root, { recursive: true, force: true }));
 const TODAY = '2026-03-05';
 const quiet = (): void => undefined;

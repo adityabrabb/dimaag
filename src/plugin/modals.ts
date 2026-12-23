@@ -23,7 +23,7 @@ class LineModal extends Modal {
       new Setting(this.contentEl)
          .addText((text) => {
             text.onChange((value) => { this.value = value; });
-            text.inputEl.addClass('dimaag-line');
+            text.inputEl.addClass('neurodrill-line');
             text.inputEl.addEventListener('keydown', (event) => {
                if (event.key === 'Enter') finish();
             });

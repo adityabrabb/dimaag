@@ -4,8 +4,8 @@ first: 2026-07-02
 updated: 2026-07-02
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Write each chatbot answer to the database before asking the next question, so a photo or restart changes nothing.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-07-02]] Learned: Write each chatbot answer to the database before asking the next question, so a photo or restart changes nothing. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

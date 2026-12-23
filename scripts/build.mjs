@@ -1,4 +1,4 @@
-// Builds the Obsidian plugin (main.js) and the command line (dimaag.mjs).
+// Builds the Obsidian plugin (main.js) and the command line (neurodrill.mjs).
 import { build } from 'esbuild';
 import { builtinModules } from 'node:module';
 import { copyFile, mkdir, readFile, stat, writeFile }
@@ -11,8 +11,9 @@ const common = { bundle: true, minify: false, target: 'es2022',
 
 /** Fonts go inside the stylesheet, so nothing is fetched at run time. */
 async function fonts() {
-   const list = [['Dimaag Rozha', 'normal', 'rozha'],
-      ['Dimaag Fell', 'normal', 'fell'], ['Dimaag Fell', 'italic', 'fellit']];
+   const list = [['Neurodrill Rozha', 'normal', 'rozha'],
+      ['Neurodrill Fell', 'normal', 'fell'],
+      ['Neurodrill Fell', 'italic', 'fellit']];
    const rules = await Promise.all(list.map(async ([name, style, file]) => {
       const data = await readFile(`art/fonts/${file}.woff2`, 'base64');
       return `@font-face { font-family: '${name}'; font-style: ${style}; `
@@ -23,7 +24,7 @@ async function fonts() {
 
 await mkdir('dist', { recursive: true });
 await build({ ...common, entryPoints: ['src/cli/main.ts'],
-   outfile: 'dist/dimaag.mjs', platform: 'node', format: 'esm',
+   outfile: 'dist/neurodrill.mjs', platform: 'node', format: 'esm',
    banner: { js: '#!/usr/bin/env node' } });
 
 if (existsSync('src/plugin/main.ts')) {

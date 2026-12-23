@@ -1,15 +1,15 @@
-// Dimaag for Obsidian: a second brain that fills itself.
+// Neurodrill for Obsidian: a second brain that fills itself.
 import { FileSystemAdapter, Plugin } from 'obsidian';
 import { Brain } from './brain';
 import { AskModal, RememberModal } from './modals';
-import { DimaagSettings, type PluginData } from './settings';
+import { NeurodrillSettings, type PluginData } from './settings';
 import { cleanHome } from './vault-store';
 import { HeadView, VIEW_TYPE } from './view';
 
 const CROWDED_VAULT = 5;
 
 /** The plugin itself: one brain, one view, four commands. */
-export default class DimaagPlugin extends Plugin {
+export default class NeurodrillPlugin extends Plugin {
    brain!: Brain;
    data: PluginData = { home: '', openOnStart: true };
 
@@ -33,7 +33,7 @@ export default class DimaagPlugin extends Plugin {
             void this.brain.remember(text)).open() });
       this.addCommand({ id: 'picture', name: 'Save the head as a picture',
          callback: () => void this.openHead().then((v) => v?.picture()) });
-      this.addSettingTab(new DimaagSettings(this.app, this));
+      this.addSettingTab(new NeurodrillSettings(this.app, this));
       this.app.workspace.onLayoutReady(() => void this.start(!saved));
    }
 
@@ -44,8 +44,8 @@ export default class DimaagPlugin extends Plugin {
          // ----- A vault already in use keeps its own folders; the brain
          // ----- moves into one folder of its own.
          const crowded = this.app.vault.getMarkdownFiles().length
-            > CROWDED_VAULT && !await adapter.exists('.dimaag');
-         if (crowded) this.data.home = 'Dimaag';
+            > CROWDED_VAULT && !await adapter.exists('.neurodrill');
+         if (crowded) this.data.home = 'Neurodrill';
          await this.saveData(this.data);
          this.brain = new Brain(this.app, this.data.home);
          // ----- offer the notes that are already here as the first source

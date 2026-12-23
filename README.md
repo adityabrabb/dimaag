@@ -1,10 +1,10 @@
 ![A drawn head split into parts named Projects, Lessons, People and more. It answers a question, shows the notes it used, and opens up to show the projects inside.](docs/demo.gif)
 
-# Dimaag दिमाग़
+# Neurodrill
 
-**A second brain that fills itself.** Dimaag (di-MAAG, Hindi for *brain*)
-reads the AI chats, projects and saved videos you already have and writes them
-up as linked notes in [Obsidian](https://obsidian.md). Then it draws them as an
+**A second brain that fills itself.** Neurodrill digs through the AI chats,
+projects and saved videos you already have and writes up what it finds as
+linked notes in [Obsidian](https://obsidian.md). Then it draws them as an
 1842 head you can talk to.
 
 Phrenology was nonsense: bumps on a skull say nothing about anybody. This head
@@ -18,7 +18,7 @@ lot the hard way.
   People, Ideas, Lessons, Tools, Saves, Deadlines, Money, Taste, Goals and
   Days.
 - **Tells you what you forgot you had.** A video you saved in April is the
-  answer to a problem you typed in November. Dimaag puts the two side by side
+  answer to a problem you typed in November. Neurodrill puts the two side by side
   and quotes both.
 - **Answers with sources.** Ask it anything. Each number in the answer opens
   the note it came from.
@@ -36,14 +36,14 @@ You need Obsidian on a computer, and one of these to do the thinking:
 
 - [Claude Code](https://claude.com/claude-code), signed in. The best notes.
 - [Ollama](https://ollama.com). Free and offline, with simpler notes.
-- Nothing. Dimaag then files by rule and answers with quotes.
+- Nothing. Neurodrill then files by rule and answers with quotes.
 
 **With BRAT.** Install the BRAT plugin, choose *Add beta plugin* and enter
-`adityabrabb/dimaag`.
+`adityabrabb/neurodrill`.
 
 **By hand.** Download `main.js`, `manifest.json` and `styles.css` from the
-[latest release](https://github.com/adityabrabb/dimaag/releases/latest) into
-`<your vault>/.obsidian/plugins/dimaag/`, then switch Dimaag on under
+[latest release](https://github.com/adityabrabb/neurodrill/releases/latest) into
+`<your vault>/.obsidian/plugins/neurodrill/`, then switch Neurodrill on under
 *Settings → Community plugins*.
 
 Click the brain icon, choose what it may read, and press **Fill my head**.
@@ -57,14 +57,14 @@ in quotes and sends nothing. To watch a new vault fill itself from her chats,
 projects and notes, install the command line below and run this here:
 
 ```sh
-dimaag fill --vault ~/mira --owner Mira --model haiku \
-            --chats demo/life/chats --projects demo/life/projects \
-            --notes demo/life/saves --notes demo/life/notes
+neurodrill fill --vault ~/mira --owner Mira --model haiku \
+                --chats demo/life/chats --projects demo/life/projects \
+                --notes demo/life/saves --notes demo/life/notes
 ```
 
 ## What leaves your computer
 
-Nothing is read until you press the button or run `dimaag fill`, and then only
+Nothing is read until you press the button or run `neurodrill fill`, and then only
 the folders you chose, which can be outside the vault.
 
 | Who does the thinking | What is sent |
@@ -89,14 +89,14 @@ the folders you chose, which can be outside the vault.
   nobody thinking, they are copied as they are.
 - **It starts two programs:** `git`, to read history, and `claude`, when you
   chose Claude.
-- **The hidden folder `.dimaag`** in your vault holds the settings, the
+- **The hidden folder `.neurodrill`** in your vault holds the settings, the
   model's answers and your last 200 questions. If you sync or publish the
   vault, they go along.
 - No telemetry, no ads, and no server of mine.
 
 ## What it does to your notes
 
-- Dimaag writes inside one marked block in each note and keeps five properties
+- Neurodrill writes inside one marked block in each note and keeps five properties
   at the top: `kind`, `aliases`, `first`, `updated` and `facts`. An alias you
   add there yourself is replaced at the next refresh. The rest is yours. It
   never changes a word of it, and your words win when the two disagree.
@@ -113,32 +113,32 @@ the folders you chose, which can be outside the vault.
 ## For your agent and your terminal
 
 ```sh
-npm install --global https://github.com/adityabrabb/dimaag/releases/latest/download/dimaag.tgz
+npm install --global https://github.com/adityabrabb/neurodrill/releases/latest/download/neurodrill.tgz
 
-dimaag fill     --vault ~/my-brain --model haiku --chats ~/.claude/projects \
-                --projects ~/code --notes ~/transcripts
-dimaag ask      "what did I decide about pricing?" --vault ~/my-brain
-dimaag today    --vault ~/my-brain
-dimaag remember "The client wants blue, not green." --vault ~/my-brain
+neurodrill fill     --vault ~/my-brain --model haiku --chats ~/.claude/projects \
+                    --projects ~/code --notes ~/transcripts
+neurodrill ask      "what did I decide about pricing?" --vault ~/my-brain
+neurodrill today    --vault ~/my-brain
+neurodrill remember "The client wants blue, not green." --vault ~/my-brain
 ```
 
 To let Claude Code search the brain by itself:
 
 ```sh
-claude mcp add --scope user dimaag -- dimaag mcp --vault ~/my-brain
+claude mcp add --scope user neurodrill -- neurodrill mcp --vault ~/my-brain
 ```
 
 That adds four tools: `brain_ask`, `brain_read`, `brain_today` and
 `brain_remember`. What your agent remembers waits in the inbox until the next
-refresh. Prefer a skill? Copy `skill/` to `~/.claude/skills/dimaag/`.
+refresh. Prefer a skill? Copy `skill/` to `~/.claude/skills/neurodrill/`.
 
 **Code maps.** If you use [Graphify](https://github.com/Graphify-Labs/graphify),
-give Dimaag the folder that holds its output. Each project's note then says how
+give Neurodrill the folder that holds its output. Each project's note then says how
 large the code is and what most of it hangs off.
 
 ## Put your own face on it
 
-Save a `head.json` in the `.dimaag` folder of your vault and that head is used
+Save a `head.json` in the `.neurodrill` folder of your vault and that head is used
 in place of the 1842 one: a few SVG paths, the outline of the skull, and where
 the eye and mouth are. [`portrait.ts`](src/plugin/portrait.ts) describes every
 part. *Save as picture* turns the result into a poster with your name, the day
@@ -176,7 +176,7 @@ Made on the way, and useful without it:
 - **The type** is Rozha One and IM Fell English, both under the SIL Open Font
   License. The licences are in `art/fonts`.
 - **The ideas** owe a lot to [GBrain](https://github.com/garrytan/gbrain) and
-  Graphify. Dimaag is not affiliated with or endorsed by either of them, or by
+  Graphify. Neurodrill is not affiliated with or endorsed by either of them, or by
   Obsidian or Anthropic.
 
 MIT licence.

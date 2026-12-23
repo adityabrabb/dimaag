@@ -4,8 +4,8 @@ first: 2026-07-18
 updated: 2026-07-18
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Wind over open water is stronger, so near a wide river expect a third more than the forecast.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-07-18]] Learned: Wind over open water is stronger, so near a wide river expect a third more than the forecast. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

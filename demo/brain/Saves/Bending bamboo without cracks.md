@@ -4,8 +4,8 @@ first: 2026-04-18
 updated: 2026-04-18
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Soak bamboo strips overnight, rub them with linseed oil, and rest a day before tying, since dry bamboo snaps.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-04-18]] Learned: Soak bamboo strips overnight, rub them with linseed oil, and rest a day before tying, since dry bamboo snaps. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

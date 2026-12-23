@@ -1,5 +1,5 @@
 // Reads and writes vault files straight from disk. Used by the CLI, and by
-// the plugin for Dimaag's own hidden folder.
+// the plugin for Neurodrill's own hidden folder.
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, writeFile }
    from 'node:fs/promises';

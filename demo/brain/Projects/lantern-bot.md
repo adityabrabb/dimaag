@@ -4,8 +4,8 @@ first: 2026-10-01
 updated: 2026-12-22
 facts: 4
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > lantern-bot is a WhatsApp bot that takes paper lantern orders for size, colour and address, and it is still in test. You parked it in October because the cafe work pays and this project does not.
 
 ## Still open
@@ -24,6 +24,6 @@ facts: 4
 - [[2026-10-01]] Open: You plan to finish the lantern-bot and fix the photo bug before next Diwali. *(Claude chat: Lantern order bot)*
 - [[2026-10-01]] Decided: You parked the lantern-bot with the photo bug written down, because the cafe pays and this project does not. *(Claude chat: Lantern order bot)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

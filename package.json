@@ -1,18 +1,18 @@
 {
-   "name": "dimaag",
-   "version": "0.1.1",
+   "name": "neurodrill",
+   "version": "0.2.0",
    "description": "A second brain that fills itself from your AI chats, projects and saved videos. Lives in Obsidian as plain Markdown.",
    "type": "module",
    "license": "MIT",
    "author": "adityabrabb",
-   "homepage": "https://github.com/adityabrabb/dimaag#readme",
+   "homepage": "https://github.com/adityabrabb/neurodrill#readme",
    "repository": {
       "type": "git",
-      "url": "git+https://github.com/adityabrabb/dimaag.git"
+      "url": "git+https://github.com/adityabrabb/neurodrill.git"
    },
-   "bugs": "https://github.com/adityabrabb/dimaag/issues",
+   "bugs": "https://github.com/adityabrabb/neurodrill/issues",
    "bin": {
-      "dimaag": "dist/dimaag.mjs"
+      "neurodrill": "dist/neurodrill.mjs"
    },
    "files": [
       "dist",

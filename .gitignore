@@ -5,8 +5,8 @@ dist/
 
 # A brain is private. Only Mira's, in demo/, belongs in this repository,
 # so a vault opened right here is never picked up by "git add".
-/.dimaag/
-/Dimaag/
+/.neurodrill/
+/Neurodrill/
 /Inbox.md
 /Projects/
 /People/
@@ -22,5 +22,5 @@ dist/
 head.json
 My head.png
 demo/brain/Inbox.md
-demo/brain/.dimaag/cache/
-demo/brain/.dimaag/activity.jsonl
+demo/brain/.neurodrill/cache/
+demo/brain/.neurodrill/activity.jsonl

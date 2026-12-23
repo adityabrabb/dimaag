@@ -94,7 +94,7 @@ export class Shelf {
       this.notes.delete(same(path));
    }
 
-   /** Remove notes Dimaag wrote that nothing stands behind any more. */
+   /** Remove notes Neurodrill wrote that nothing stands behind any more. */
    async sweep(): Promise<void> {
       for (const { path } of this.notes.values()) {
          const text = unix(await this.store.read(path) ?? '');

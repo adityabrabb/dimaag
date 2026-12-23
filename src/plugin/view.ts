@@ -5,13 +5,13 @@ import { clip, plain, sentences } from '../core/text';
 import type { Hit, Kind, Page } from '../core/types';
 import { Bubble, type Speech } from './bubble';
 import { Head, drawTitle } from './head';
-import type DimaagPlugin from './main';
+import type NeurodrillPlugin from './main';
 import { savePoster } from './poster';
 import { cleanHome } from './vault-store';
 import { setupForm } from './setup';
 import { briefing, captionFor, measured } from './speeches';
 
-export const VIEW_TYPE = 'dimaag-head';
+export const VIEW_TYPE = 'neurodrill-head';
 const WATCH_MS = 1500;
 const BLINK_MS = 5200;
 const LIT_MS = 6000;
@@ -28,7 +28,7 @@ export class HeadView extends ItemView {
    private line = 0;
    private asked = 0;
 
-   constructor(leaf: WorkspaceLeaf, private plugin: DimaagPlugin) {
+   constructor(leaf: WorkspaceLeaf, private plugin: NeurodrillPlugin) {
       super(leaf);
    }
 
@@ -37,7 +37,7 @@ export class HeadView extends ItemView {
    }
 
    getDisplayText(): string {
-      return 'Dimaag';
+      return 'Neurodrill';
    }
 
    getIcon(): string {
@@ -47,7 +47,7 @@ export class HeadView extends ItemView {
    /** Build the screen and start the small signs of life. */
    async onOpen(): Promise<void> {
       this.contentEl.empty();
-      this.contentEl.addClass('dimaag-view');
+      this.contentEl.addClass('neurodrill-view');
       await this.plugin.brain.load();
       this.build();
       this.registerDomEvent(this.contentEl, 'pointermove', (event) =>
@@ -72,7 +72,7 @@ export class HeadView extends ItemView {
       this.bubble?.destroy();
       this.contentEl.empty();
       this.stage = this.contentEl.createDiv({
-         cls: `dimaag-stage${brain.brief ? '' : ' is-empty'}` });
+         cls: `neurodrill-stage${brain.brief ? '' : ' is-empty'}` });
       // ----- The question box comes first, so Obsidian puts the cursor
       // ----- there and Tab then walks through the parts of the head.
       if (brain.brief) {
@@ -80,9 +80,9 @@ export class HeadView extends ItemView {
          this.buildKeys();
       }
       drawTitle(this.stage);
-      this.stage.createDiv({ cls: 'dimaag-measured', text: brain.brief
+      this.stage.createDiv({ cls: 'neurodrill-measured', text: brain.brief
          ? measured(brain.config.owner, brain.brief)
-         : 'दिमाग़ (di-maag): brain, mind, head.' });
+         : 'It digs up what you forgot you knew.' });
       this.head = new Head(this.stage, brain.portrait, brain.sizes(), {
          hover: (kind) => this.setCaption(kind ? captionFor(kind)
             : CAPTION),
@@ -93,7 +93,7 @@ export class HeadView extends ItemView {
       });
       this.bubble = new Bubble(this.stage, () => this.head?.mouth() ?? null,
          (path, event) => void this.openNote(path, event));
-      this.caption = this.stage.createDiv({ cls: 'dimaag-caption' });
+      this.caption = this.stage.createDiv({ cls: 'neurodrill-caption' });
       this.setCaption(CAPTION);
       if (brain.brief) {
          this.lines = briefing(brain.brief);
@@ -108,10 +108,10 @@ export class HeadView extends ItemView {
 
    /** The slip of paper at the bottom right. */
    private buildAsk(): void {
-      const form = this.stage.createEl('form', { cls: 'dimaag-ask' });
+      const form = this.stage.createEl('form', { cls: 'neurodrill-ask' });
       const input = form.createEl('input', { type: 'text',
          placeholder: 'Ask your head anything' });
-      form.createEl('button', { cls: 'dimaag-button is-main', text: 'Ask',
+      form.createEl('button', { cls: 'neurodrill-button is-main', text: 'Ask',
          type: 'submit' });
       form.addEventListener('submit', (event) => {
          event.preventDefault();
@@ -124,7 +124,7 @@ export class HeadView extends ItemView {
    private buildKeys(): void {
       const { brain } = this.plugin;
       const sizes = brain.sizes();
-      const row = this.stage.createDiv({ cls: 'dimaag-keys' });
+      const row = this.stage.createDiv({ cls: 'neurodrill-keys' });
       for (const { kind, folder } of PARTS) {
          const key = row.createEl('button', {
             text: `${folder}, ${sizes[kind] ?? 0} notes` });

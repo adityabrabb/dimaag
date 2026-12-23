@@ -4,13 +4,13 @@ first: 2026-12-22
 updated: 2026-12-22
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > [[Asha]] at the riso press needs files one week ahead of printing.
 
 ## Log
 - [[2026-12-22]] Learned: [[Asha]] at the riso press needs files one week ahead of printing. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

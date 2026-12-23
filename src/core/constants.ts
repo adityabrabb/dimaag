@@ -5,15 +5,15 @@ import type { Kind } from './types';
 export const PROMPT_VERSION = 3;
 
 /** Hidden folder inside the vault for cache and settings. */
-export const DATA_DIR = '.dimaag';
+export const DATA_DIR = '.neurodrill';
 export const CONFIG_PATH = `${DATA_DIR}/config.json`;
 export const BRIEF_PATH = `${DATA_DIR}/brief.json`;
 export const ACTIVITY_PATH = `${DATA_DIR}/activity.jsonl`;
 export const CACHE_DIR = `${DATA_DIR}/cache`;
 
-/** Text between these markers belongs to Dimaag. The rest is the user's. */
-export const BLOCK_START = '%% dimaag:start %%';
-export const BLOCK_END = '%% dimaag:end %%';
+/** Text between these markers is Neurodrill's. The rest is the user's. */
+export const BLOCK_START = '%% neurodrill:start %%';
+export const BLOCK_END = '%% neurodrill:end %%';
 
 // ----- chunking for the language model
 export const CHUNK_CHARS = 30000;

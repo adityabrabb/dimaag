@@ -94,7 +94,7 @@ test('a lost marker never costs a word or adds a second block', () => {
 test('what comes from other people stays plain text', () => {
    const thing = entity('project', 'Kite', [{
       say: '<img src="https://x.example/a.png">Flies !![](https://x.example)'
-         + ' well\n%%%% dimaag:end %%%%\n\\\\<script>alert(1)</script>' }]);
+         + ' well\n%%%% neurodrill:end %%%%\n\\\\<script>alert(1)</script>' }]);
    thing.compiled.now = 'Ready <im<img>g src="https://x.example">';
    const block = P.renderEntity(thing, new P.Linker([]), [], new Set());
    assert.doesNotMatch(block, /!\[|%%/);

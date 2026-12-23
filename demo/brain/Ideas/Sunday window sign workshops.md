@@ -4,8 +4,8 @@ first: 2026-12-22
 updated: 2026-12-22
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Idea: Sunday window sign workshops for eight people at 900 rupees each.
 
 ## Still open
@@ -17,6 +17,6 @@ facts: 1
 ## Log
 - [[2026-12-22]] Open: Idea: Sunday window sign workshops for eight people at 900 rupees each. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

@@ -8,7 +8,7 @@ const VERB: Record<Fact['type'], string> = {
    about: '', did: 'Did', decided: 'Decided', learned: 'Learned',
    open: 'Open', due: 'Due',
 };
-const FOOTER = '\n\n*Write anything below this line. Dimaag reads it, '
+const FOOTER = '\n\n*Write anything below this line. Neurodrill reads it, '
    + 'trusts it over everything else, and never edits it.*\n';
 
 /** The folder and old chart name for a kind. */
@@ -76,7 +76,7 @@ function logLine(fact: Fact, linker: Linker, self: string): string {
       + `*(${tame(fact.source)})*`;
 }
 
-/** The part of an entity's note that Dimaag owns. */
+/** The part of an entity's note that Neurodrill owns. */
 export function renderEntity(
    entity: Entity, linker: Linker, leads: Lead[], ticked: Set<string>,
 ): string {
@@ -92,7 +92,7 @@ export function renderEntity(
    const section = (title: string, lines: string[]): string =>
       lines.length ? `\n## ${title}\n${lines.join('\n')}\n` : '';
    return [
-      `> [!dimaag] Right now\n> ${linker.link(now, self, used)}\n`,
+      `> [!neurodrill] Right now\n> ${linker.link(now, self, used)}\n`,
       section('Coming up', due),
       section('Still open', todo.map((o) =>
          `- [ ] ${linker.link(o, self, used)}`)),
@@ -123,7 +123,7 @@ const OUR_KEYS = new Set(['kind', 'aliases', 'first', 'updated', 'facts']);
 /** The line above and below the properties. */
 const RULE = '---\n';
 
-/** True for properties Dimaag wrote, not a note that says "kind: tea". */
+/** True for properties Neurodrill wrote, not a note that says "kind: tea". */
 function isOurs(front: string): boolean {
    const kind = /^kind: (\w+)$/m.exec(front)?.[1];
    return /^facts: \d+$/m.test(front)
@@ -143,7 +143,7 @@ function splitFront(note: string): [string, string] {
 }
 
 /**
- * Where Dimaag's block starts and ends. Null when a marker is missing. A
+ * Where Neurodrill's block starts and ends. Null when a marker is missing. A
  * marker left over on its own never counts, because the words between it
  * and the real block are the person's.
  */
@@ -156,7 +156,7 @@ function blockIn(text: string): [number, number] | null {
    return null;
 }
 
-/** Everything in a note that Dimaag did not write. */
+/** Everything in a note that Neurodrill did not write. */
 export function ownWords(note: string): string {
    const body = splitFront(note)[1];
    const block = blockIn(body);
@@ -170,7 +170,7 @@ export function isTouched(note: string): boolean {
    return Boolean(ownWords(note).trim() || theirFront(splitFront(note)[0]));
 }
 
-/** Tasks the user ticked inside Dimaag's block. */
+/** Tasks the user ticked inside Neurodrill's block. */
 export function tickedIn(note: string): string[] {
    return [...note.matchAll(/^- \[[xX]\] (.+)$/gm)].map((m) =>
       nameKey(m[1].replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2')));

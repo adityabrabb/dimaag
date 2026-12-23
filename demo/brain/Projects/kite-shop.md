@@ -7,8 +7,8 @@ first: 2026-11-08
 updated: 2026-12-22
 facts: 8
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Kite-shop is live and has taken 41 orders. The large size is paused because the bamboo spars crack when dry on launch, and the size guide page is still missing.
 
 ## Coming up
@@ -32,6 +32,6 @@ facts: 8
 - [[2026-11-12]] Open: Bamboo spars crack when dry on launch; dev broke two on Sunday, so the large size is paused until fixed. *(Claude chat: Kite shop before Uttarayan)*
 - [[2026-11-08]] You run kite-shop, an online store selling paper and nylon kites ahead of Uttarayan. *(Claude chat: Kite shop before Uttarayan)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

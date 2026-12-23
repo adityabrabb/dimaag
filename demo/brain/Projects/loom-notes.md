@@ -6,8 +6,8 @@ first: 2026-06-15
 updated: 2026-12-22
 facts: 6
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > You are recording [[Nani]] explaining her village's weaving patterns, each with a drawing. Fourteen of about forty patterns are done.
 
 ## Still open
@@ -27,6 +27,6 @@ facts: 6
 - [[2026-06-15]] Did: You had recorded 14 of the roughly 40 patterns with [[Nani|nani]] by June 15. *(Claude chat: Recording the weaving patterns)*
 - [[2026-06-15]] You are recording [[Nani|nani]] explaining about 40 patterns, with each pattern getting a page that has her voice, a drawing and her name for it. *(Claude chat: Recording the weaving patterns)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

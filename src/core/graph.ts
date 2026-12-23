@@ -1,5 +1,5 @@
 // Reads Graphify output, so the brain knows how each codebase is built.
-// Dimaag is a community project, not affiliated with Graphify Labs.
+// Neurodrill is a community project, not affiliated with Graphify Labs.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FoundFact } from './digest';

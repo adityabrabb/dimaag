@@ -80,10 +80,10 @@ export class Bubble {
       parent: HTMLElement, private mouth: () => [number, number] | null,
       private openNote: (path: string, event: MouseEvent) => void,
    ) {
-      this.el = parent.createDiv({ cls: 'dimaag-bubble' });
-      this.shape = draw(this.el, 'svg', { class: 'dimaag-bubble-shape',
+      this.el = parent.createDiv({ cls: 'neurodrill-bubble' });
+      this.shape = draw(this.el, 'svg', { class: 'neurodrill-bubble-shape',
          'aria-hidden': 'true' });
-      this.body = this.el.createDiv({ cls: 'dimaag-bubble-body',
+      this.body = this.el.createDiv({ cls: 'neurodrill-bubble-body',
          attr: { 'aria-live': 'polite' } });
       this.watcher = new ResizeObserver(() => this.redraw());
       this.watcher.observe(this.el);
@@ -107,9 +107,9 @@ export class Bubble {
          ? { side: 'top', at: x - left } : { side: 'left', at: y - top });
       this.shape.replaceChildren();
       this.shape.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      draw(this.shape, 'path', { class: 'dimaag-bubble-shadow', d: path,
+      draw(this.shape, 'path', { class: 'neurodrill-bubble-shadow', d: path,
          transform: 'translate(7 9)' });
-      draw(this.shape, 'path', { class: 'dimaag-bubble-paper', d: path });
+      draw(this.shape, 'path', { class: 'neurodrill-bubble-paper', d: path });
    }
 
    /** Say something new. */
@@ -117,23 +117,23 @@ export class Bubble {
       const body = this.body;
       body.empty();
       if (speech.kicker) {
-         body.createDiv({ cls: 'dimaag-kicker', text: speech.kicker });
+         body.createDiv({ cls: 'neurodrill-kicker', text: speech.kicker });
       }
       if (speech.head) {
          const { length } = speech.head;
          const long = length > LONGER_HEAD ? ' is-longer'
             : length > LONG_HEAD ? ' is-long' : '';
-         body.createEl('h2', { cls: `dimaag-say${long}`,
+         body.createEl('h2', { cls: `neurodrill-say${long}`,
             text: speech.head });
       }
       if (speech.body) this.write(body, speech);
       for (const { quote, page } of speech.proof ?? []) {
-         const row = body.createEl('blockquote', { cls: 'dimaag-proof' });
+         const row = body.createEl('blockquote', { cls: 'neurodrill-proof' });
          row.createSpan({ text: `“${quote}” ` });
          this.link(row, page, page);
       }
       if (speech.list?.length) {
-         const rows = body.createEl('ul', { cls: 'dimaag-list' });
+         const rows = body.createEl('ul', { cls: 'neurodrill-list' });
          for (const { title, path, note } of speech.list) {
             const row = rows.createEl('li');
             this.link(row, title, path);
@@ -141,15 +141,15 @@ export class Bubble {
          }
       }
       if (speech.progress !== undefined) {
-         const bar = body.createDiv({ cls: 'dimaag-bar' });
+         const bar = body.createDiv({ cls: 'neurodrill-bar' });
          bar.createDiv().style.setProperty('--done',
             `${Math.round(speech.progress * 100)}%`);
       }
       if (speech.choices?.length) {
-         const row = body.createDiv({ cls: 'dimaag-choices' });
+         const row = body.createDiv({ cls: 'neurodrill-choices' });
          for (const choice of speech.choices) {
             row.createEl('button', { text: choice.label,
-               cls: `dimaag-button${choice.main ? ' is-main' : ''}` })
+               cls: `neurodrill-button${choice.main ? ' is-main' : ''}` })
                .addEventListener('click', choice.run);
          }
       }
@@ -165,7 +165,7 @@ export class Bubble {
       const lone = /^\[1\]$/.test(text.trim());
       for (const line of lone ? [] : text.split('\n')) {
          const row = parent.createEl('p',
-            { cls: links.length ? 'dimaag-answer' : '' });
+            { cls: links.length ? 'neurodrill-answer' : '' });
          for (const part of line.split(/(\[\d+\])/)) {
             const n = Number(/^\[(\d+)\]$/.exec(part)?.[1] ?? 0);
             if (n && links[n - 1]) {
@@ -176,7 +176,7 @@ export class Bubble {
          }
       }
       if (!links.length) return;
-      const key = parent.createDiv({ cls: 'dimaag-key' });
+      const key = parent.createDiv({ cls: 'neurodrill-key' });
       links.forEach(({ title, path }, i) => {
          if (used[i]) this.link(key, lone ? title : `${i + 1} ${title}`,
             path);
@@ -185,7 +185,7 @@ export class Bubble {
 
    /** A small tag that opens a note. */
    private link(parent: HTMLElement, text: string, path: string): void {
-      const tag = parent.createEl('a', { cls: 'dimaag-tag', text,
+      const tag = parent.createEl('a', { cls: 'neurodrill-tag', text,
          attr: { href: '#' } });
       tag.addEventListener('click', (event) => {
          event.preventDefault();
@@ -195,6 +195,6 @@ export class Bubble {
 
    /** Add a custom element, such as a form, under the words. */
    slot(): HTMLElement {
-      return this.body.createDiv({ cls: 'dimaag-slot' });
+      return this.body.createDiv({ cls: 'neurodrill-slot' });
    }
 }

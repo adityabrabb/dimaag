@@ -8,7 +8,7 @@ import { DiskStore } from '../src/core/store';
 
 let root = '';
 before(async () => {
-   root = await mkdtemp(join(tmpdir(), 'dimaag-store-'));
+   root = await mkdtemp(join(tmpdir(), 'neurodrill-store-'));
 });
 after(() => rm(root, { recursive: true }));
 

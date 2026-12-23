@@ -4,8 +4,8 @@ aliases:
   - "wind meter"
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > You borrowed Dev's wind meter and must give it back by 10 January 2027.
 
 ## Coming up
@@ -17,6 +17,6 @@ facts: 1
 ## Log
 - [[2027-01-10]] Due: You borrowed Dev's wind meter and must give it back by 10 January 2027. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

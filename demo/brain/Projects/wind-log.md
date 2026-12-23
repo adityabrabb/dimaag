@@ -4,8 +4,8 @@ first: 2026-05-03
 updated: 2026-12-22
 facts: 3
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > wind-log reads the forecast each morning and sends you one message when riverfront wind is 12 to 20 km/h, which is good for flying.
 
 ## Decided
@@ -20,6 +20,6 @@ facts: 3
 - [[2026-12-22]] Reads the forecast every morning and sends one message when riverfront wind is between 12 and 20 km/h, good for flying. *(your notes)*
 - [[2026-05-03]] You asked for one morning message on whether riverfront wind suits flying, 12 to 20 km/h, with no extra app. *(Claude chat: Morning wind message)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

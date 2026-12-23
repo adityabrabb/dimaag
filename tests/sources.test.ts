@@ -14,7 +14,7 @@ import { readNotes } from '../src/core/notes';
 import { readProject } from '../src/core/projects';
 
 const run = promisify(execFile);
-const root = await mkdtemp(join(tmpdir(), 'dimaag-sources-'));
+const root = await mkdtemp(join(tmpdir(), 'neurodrill-sources-'));
 after(() => rm(root, { recursive: true, force: true }));
 
 test('a repository cannot make git start a program', async () => {
@@ -89,10 +89,10 @@ test('a link cannot lead a reader out of a project folder', async (t) => {
 });
 
 test('only names of code come out of a code map', () => {
-   const nodes = ['fly()', '![](https://x.example)', 'Kite\n%% dimaag:end %%',
+   const nodes = ['fly()', '![](https://x.example)', 'Kite\n%% neurodrill:end %%',
       'Tail', 'Wind', 'Spar', 'Line', 'Reel', 'Knot']
       .map((label, i) => ({ id: String(i), label, source_file: 'kite.ts' }));
    const say = describeGraph({ nodes }) ?? '';
    assert.match(say, /fly\(\), Tail, Wind/);
-   assert.doesNotMatch(say, /example|dimaag/);
+   assert.doesNotMatch(say, /example|neurodrill/);
 });

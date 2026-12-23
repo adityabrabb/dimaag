@@ -6,8 +6,8 @@ first: 2026-10-14
 updated: 2026-12-22
 facts: 6
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > You are hand-painting three menu boards and a window sign for Farida's new cafe, which opens 5 January 2027. Boards two and three are finished, so only the window sign is left.
 
 ## Coming up
@@ -28,6 +28,6 @@ facts: 6
 - [[2026-10-20]] Did: [[Farida]] paid you 7,000 rupees up front, half of the 14,000 rupee quote. *(Claude chat: Signs for the cafe)*
 - [[2026-10-14]] You are making three menu boards and a window sign for [[Farida]]'s new cafe, quoted at 14,000 rupees. *(Claude chat: Signs for the cafe)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

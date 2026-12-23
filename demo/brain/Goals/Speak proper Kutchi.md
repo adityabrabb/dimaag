@@ -4,8 +4,8 @@ first: 2026-12-22
 updated: 2026-12-22
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > You want to speak proper Kutchi with [[Nani]].
 
 ## Still open
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-12-22]] Open: You want to speak proper Kutchi with [[Nani]]. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

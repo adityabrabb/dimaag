@@ -12,18 +12,18 @@ import { daysBetween, dayOf } from '../core/text';
 import type { Brief, Config } from '../core/types';
 import { serve } from './mcp';
 
-const HELP = `dimaag: a second brain that fills itself
+const HELP = `neurodrill: a second brain that fills itself
 
-  dimaag fill      --vault <folder> [--projects <folder>] [--notes <path>]
-                   [--chats <folder>] [--graphs <folder>] [--owner <name>]
-                   [--model haiku|sonnet|ollama:<name>|off] [--jobs 4]
-  dimaag ask       "<question>"  [--vault <folder>] [--limit 6]
-  dimaag today     [--vault <folder>]
-  dimaag remember  "<something>" [--vault <folder>]
-  dimaag mcp       [--vault <folder>]
+  neurodrill fill      --vault <folder> [--projects <folder>] [--notes <path>]
+                       [--chats <folder>] [--graphs <folder>] [--owner <name>]
+                       [--model haiku|sonnet|ollama:<name>|off] [--jobs 4]
+  neurodrill ask       "<question>"  [--vault <folder>] [--limit 6]
+  neurodrill today     [--vault <folder>]
+  neurodrill remember  "<something>" [--vault <folder>]
+  neurodrill mcp       [--vault <folder>]
 
 Settings are saved in the vault, so later runs only need --vault.
-Set DIMAAG_VAULT to leave that out as well.`;
+Set NEURODRILL_VAULT to leave that out as well.`;
 
 const WHO = `Who should do the thinking? Add one of these:
   --model haiku          your Claude login, so the text goes to Anthropic
@@ -59,7 +59,7 @@ function parse(argv: string[]): Args {
 
 /** The vault folder, from the flag or the environment. */
 function vaultOf(args: Args): string {
-   const vault = args.flags.get('vault')?.[0] ?? process.env.DIMAAG_VAULT;
+   const vault = args.flags.get('vault')?.[0] ?? process.env.NEURODRILL_VAULT;
    if (!vault) throw new Error('Which vault? Add --vault <folder>.');
    return resolve(realPath(vault));
 }
@@ -118,7 +118,7 @@ async function runFill(args: Args): Promise<void> {
 /** Print the notes that answer a question, for a person or an agent. */
 async function runAsk(args: Args): Promise<void> {
    const question = args.words.join(' ');
-   if (!question) throw new Error('Ask something: dimaag ask "..."');
+   if (!question) throw new Error('Ask something: neurodrill ask "..."');
    const store = new DiskStore(vaultOf(args));
    const limit = Number(args.flags.get('limit')?.[0] ?? 6);
    const pages = [...await readPages(store), ...await inboxPages(store)];
@@ -134,7 +134,7 @@ async function runAsk(args: Args): Promise<void> {
 async function runToday(args: Args): Promise<void> {
    const store = new DiskStore(vaultOf(args));
    const brief = await readData<Brief | null>(store, C.BRIEF_PATH, null);
-   if (!brief) throw new Error('The brain is empty. Run: dimaag fill');
+   if (!brief) throw new Error('The brain is empty. Run: neurodrill fill');
    const today = dayOf(new Date());
    const lines = [
       ...brief.due.filter((d) => d.date >= today).map((d) =>

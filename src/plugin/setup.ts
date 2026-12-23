@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { realPath } from '../core/config';
 import { findClaude, localModels, whereItGoes } from '../core/model';
 import type { Sources } from '../core/types';
-import type DimaagPlugin from './main';
+import type NeurodrillPlugin from './main';
 
 /** One kind of source and how to explain it. */
 interface Row {
@@ -36,7 +36,7 @@ function toPaths(value: string): string[] {
 }
 
 /** What to call the person, in their notes and under the head. */
-export function nameField(el: HTMLElement, plugin: DimaagPlugin): void {
+export function nameField(el: HTMLElement, plugin: NeurodrillPlugin): void {
    new Setting(el).setName('Your name')
       .setDesc('Shown under the head and on the picture you save.')
       .addText((text) => text.setValue(plugin.brain.config.owner)
@@ -47,7 +47,7 @@ export function nameField(el: HTMLElement, plugin: DimaagPlugin): void {
 }
 
 /** A field for each source, saved as it is typed. */
-export function sourceFields(el: HTMLElement, plugin: DimaagPlugin): void {
+export function sourceFields(el: HTMLElement, plugin: NeurodrillPlugin): void {
    const { brain } = plugin;
    for (const row of ROWS) {
       const setting = new Setting(el).setName(row.name).setDesc(row.hint);
@@ -69,7 +69,7 @@ export function sourceFields(el: HTMLElement, plugin: DimaagPlugin): void {
 
 /** Which model does the thinking, from what this computer has. */
 export function modelField(
-   el: HTMLElement, plugin: DimaagPlugin, changed?: () => void,
+   el: HTMLElement, plugin: NeurodrillPlugin, changed?: () => void,
 ): void {
    const { brain } = plugin;
    const claude = findClaude();
@@ -103,14 +103,14 @@ export function modelField(
 
 /** The first-run form with its one button. */
 export function setupForm(
-   el: HTMLElement, plugin: DimaagPlugin, start: () => void,
+   el: HTMLElement, plugin: NeurodrillPlugin, start: () => void,
 ): void {
    const say = (): string => whereItGoes(plugin.brain.config.model);
    nameField(el, plugin);
    sourceFields(el, plugin);
    modelField(el, plugin, () => goes.setText(say()));
-   const row = el.createDiv({ cls: 'dimaag-start' });
-   row.createEl('button', { cls: 'dimaag-button is-main',
+   const row = el.createDiv({ cls: 'neurodrill-start' });
+   row.createEl('button', { cls: 'neurodrill-button is-main',
       text: 'Fill my head' }).addEventListener('click', start);
    const goes = row.createSpan({ text: say() });
 }

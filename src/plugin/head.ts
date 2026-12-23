@@ -117,12 +117,12 @@ function placeLabel(text: string, cell: Cell): LabelSpot {
 /** The giant cut-paper word that sits behind the head. */
 export function drawTitle(parent: HTMLElement): void {
    const MARGIN = 24;
-   const svg = draw(parent, 'svg', { class: 'dimaag-title',
+   const svg = draw(parent, 'svg', { class: 'neurodrill-title',
       viewBox: `0 0 ${TITLE.w + MARGIN} ${TITLE.h + MARGIN}`,
       'aria-hidden': 'true' });
-   draw(svg, 'path', { class: 'dimaag-title-shadow', d: TITLE.d,
+   draw(svg, 'path', { class: 'neurodrill-title-shadow', d: TITLE.d,
       transform: 'translate(18 22)' });
-   draw(svg, 'path', { class: 'dimaag-title-face', d: TITLE.d });
+   draw(svg, 'path', { class: 'neurodrill-title-face', d: TITLE.d });
 }
 
 /** The whole drawing, and everything that moves in it. */
@@ -139,50 +139,54 @@ export class Head {
       parent: HTMLElement, private art: Portrait,
       sizes: Partial<Record<Kind, number>>, private events: HeadEvents,
    ) {
-      this.svg = draw(parent, 'svg', { class: 'dimaag-head',
+      this.svg = draw(parent, 'svg', { class: 'neurodrill-head',
          viewBox: `0 0 ${art.w} ${art.h}`,
          'aria-hidden': 'true' }) as SVGSVGElement;
       if (art.tone) this.svg.style.setProperty('--tone', art.tone);
-      this.camera = draw(this.svg, 'g', { class: 'dimaag-camera' });
+      this.camera = draw(this.svg, 'g', { class: 'neurodrill-camera' });
       this.drawColours();
       this.drawCells(sizes);
-      draw(this.camera, 'path', { class: 'dimaag-ink', d: art.ink });
-      const eye = draw(this.camera, 'g', { class: 'dimaag-eye' });
-      const clip = draw(eye, 'clipPath', { id: 'dimaag-eye-clip' });
+      draw(this.camera, 'path', { class: 'neurodrill-ink', d: art.ink });
+      const eye = draw(this.camera, 'g', { class: 'neurodrill-eye' });
+      const clip = draw(eye, 'clipPath', { id: 'neurodrill-eye-clip' });
       draw(clip, 'path', { d: smooth(art.eye) });
-      const ball = draw(eye, 'g', { 'clip-path': 'url(#dimaag-eye-clip)' });
-      this.iris = draw(ball, 'g', { class: 'dimaag-iris' });
+      const ball = draw(eye, 'g',
+         { 'clip-path': 'url(#neurodrill-eye-clip)' });
+      this.iris = draw(ball, 'g', { class: 'neurodrill-iris' });
       const { x, y, w, h } = art.iris;
       draw(this.iris, 'ellipse', { cx: x, cy: y, rx: w, ry: h,
-         class: 'dimaag-ink' });
+         class: 'neurodrill-ink' });
       // ----- a glint a quarter of the iris wide, up and to the front
       draw(this.iris, 'ellipse', { cx: x + w * 0.27, cy: y - h * 0.38,
-         rx: w * 0.25, ry: h * 0.23, class: 'dimaag-glint' });
-      this.lid = draw(eye, 'path', { class: 'dimaag-lid',
+         rx: w * 0.25, ry: h * 0.23, class: 'neurodrill-glint' });
+      this.lid = draw(eye, 'path', { class: 'neurodrill-lid',
          d: smooth(art.eye) });
    }
 
    /** The flat colours that sit under the ink. */
    private drawColours(): void {
       const { skin, hair, cloth, light, shade, eye } = this.art;
-      draw(this.camera, 'path', { class: 'dimaag-skin', d: skin });
-      if (hair) draw(this.camera, 'path', { class: 'dimaag-hair', d: hair });
-      if (cloth) {
-         draw(this.camera, 'path', { class: 'dimaag-cloth', d: cloth });
+      draw(this.camera, 'path', { class: 'neurodrill-skin', d: skin });
+      if (hair) {
+         draw(this.camera, 'path', { class: 'neurodrill-hair', d: hair });
       }
-      draw(this.camera, 'path', { class: 'dimaag-light',
+      if (cloth) {
+         draw(this.camera, 'path', { class: 'neurodrill-cloth', d: cloth });
+      }
+      draw(this.camera, 'path', { class: 'neurodrill-light',
          d: `${smooth(eye)}${light ?? ''}` });
       if (!shade) return;
-      const clip = draw(this.camera, 'clipPath', { id: 'dimaag-skin-clip' });
+      const clip = draw(this.camera, 'clipPath',
+         { id: 'neurodrill-skin-clip' });
       draw(clip, 'path', { d: skin });
-      draw(this.camera, 'path', { class: 'dimaag-shade', d: shade,
-         'clip-path': 'url(#dimaag-skin-clip)' });
+      draw(this.camera, 'path', { class: 'neurodrill-shade', d: shade,
+         'clip-path': 'url(#neurodrill-skin-clip)' });
    }
 
    /** Cut the skull into parts and hang a scene in each. */
    private drawCells(sizes: Partial<Record<Kind, number>>): void {
       const { skull, home } = this.art;
-      draw(this.camera, 'path', { class: 'dimaag-ink dimaag-web',
+      draw(this.camera, 'path', { class: 'neurodrill-ink neurodrill-web',
          d: smooth(skull) });
       // ----- The square root keeps one busy part from filling the skull,
       // ----- and the floor keeps an empty part big enough to click.
@@ -199,24 +203,26 @@ export class Head {
       kind: Kind, folder: string, count: number, cell: Cell,
    ): void {
       const group = draw(this.camera, 'g', {
-         class: `dimaag-part dimaag-${kind}${count ? '' : ' is-empty'}` });
-      const clip = draw(group, 'clipPath', { id: `dimaag-clip-${kind}` });
+         class: `neurodrill-part neurodrill-${kind}`
+            + (count ? '' : ' is-empty') });
+      const clip = draw(group, 'clipPath', { id: `neurodrill-clip-${kind}` });
       draw(clip, 'path', { d: cell.path });
-      draw(group, 'path', { class: 'dimaag-shadow', d: cell.path });
-      const top = draw(group, 'g', { class: 'dimaag-lift' });
-      draw(top, 'path', { class: 'dimaag-fill', d: cell.path });
+      draw(group, 'path', { class: 'neurodrill-shadow', d: cell.path });
+      const top = draw(group, 'g', { class: 'neurodrill-lift' });
+      draw(top, 'path', { class: 'neurodrill-fill', d: cell.path });
       const scene = SCENES[kind];
       const { x, y, w, h } = cell.box;
       const HEADROOM = 0.15;
       const scale = Math.min(w * 1.04 / scene.w,
          h * (1 - HEADROOM) * 1.04 / scene.h);
       const inside = draw(top, 'g',
-         { 'clip-path': `url(#dimaag-clip-${kind})` });
-      draw(inside, 'path', { class: 'dimaag-ink dimaag-scene', d: scene.d,
+         { 'clip-path': `url(#neurodrill-clip-${kind})` });
+      draw(inside, 'path', { d: scene.d,
+         class: 'neurodrill-ink neurodrill-scene',
          transform: `translate(${Math.round(x + (w - scene.w * scale) / 2)} `
             + `${Math.round(y + h - scene.h * scale)}) `
             + `scale(${scale.toFixed(3)})` });
-      draw(top, 'path', { class: 'dimaag-edge', d: cell.path });
+      draw(top, 'path', { class: 'neurodrill-edge', d: cell.path });
       this.drawLabel(top, kind, folder, count, cell);
       group.addEventListener('mouseenter', () => this.events.hover(kind));
       group.addEventListener('mouseleave', () => this.events.hover(null));
@@ -252,15 +258,16 @@ export class Head {
       { size, x, y, wide }: LabelSpot,
    ): void {
       const BOW = 0.09;
-      const id = `dimaag-arc-${name}`;
-      draw(parent, 'path', { id, class: 'dimaag-arc',
+      const id = `neurodrill-arc-${name}`;
+      draw(parent, 'path', { id, class: 'neurodrill-arc',
          d: `M${Math.round(x - wide * 0.7)} ${Math.round(y + wide * BOW / 2)}`
             + `Q${Math.round(x)} ${Math.round(y - wide * BOW)} `
             + `${Math.round(x + wide * 0.7)} ${Math.round(y
                + wide * BOW / 2)}` });
       // ----- All of the pale edge goes down before any of the ink. On a
       // ----- bow each letter is painted alone, and would cover the last.
-      for (const layer of ['dimaag-label dimaag-edge', 'dimaag-label']) {
+      for (const layer of ['neurodrill-label neurodrill-edge',
+         'neurodrill-label']) {
          const label = draw(parent, 'text', { class: layer,
             'font-size': Math.round(size) });
          draw(label, 'textPath', { href: `#${id}`, startOffset: '50%',
@@ -335,7 +342,7 @@ export class Head {
 
    /** Move in on one part and show its notes, or move back out. */
    zoom(kind: Kind | null, notes: NoteCell[] = []): void {
-      this.svg.querySelector('.dimaag-notes')?.remove();
+      this.svg.querySelector('.neurodrill-notes')?.remove();
       this.notes.clear();
       this.zoomed = kind;
       this.svg.classList.toggle('is-zoomed', kind !== null);
@@ -363,18 +370,18 @@ export class Head {
       parent: SVGElement, cell: Cell, notes: NoteCell[],
    ): void {
       if (!notes.length) return;
-      const layer = draw(parent, 'g', { class: 'dimaag-notes' });
+      const layer = draw(parent, 'g', { class: 'neurodrill-notes' });
       const seeds = scatter(cell.loop, notes.length);
       const cut = carve(cell.loop, notes.map((note, i) => ({
          share: 1 + Math.sqrt(note.facts), at: seeds[i],
       })), { gap: 12, round: 9, detail: 110, rounds: 34 });
       notes.forEach((note, i) => {
-         const group = draw(layer, 'g', { class: 'dimaag-note' });
-         draw(group, 'path', { class: 'dimaag-fill', d: cut[i].path });
+         const group = draw(layer, 'g', { class: 'neurodrill-note' });
+         draw(group, 'path', { class: 'neurodrill-fill', d: cut[i].path });
          const { lines, size } = fitText(note.title, cut[i].room, 60);
          const [cx, cy] = cut[i].centre;
          const label = draw(group, 'text', { 'font-size': size.toFixed(1),
-            class: 'dimaag-note-title', 'text-anchor': 'middle' });
+            class: 'neurodrill-note-title', 'text-anchor': 'middle' });
          lines.forEach((line, n) => {
             draw(label, 'tspan', { x: Math.round(cx), y: Math.round(cy
                + (n - (lines.length - 1) / 2) * size * LINE_HEIGHT

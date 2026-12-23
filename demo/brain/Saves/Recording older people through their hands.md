@@ -4,8 +4,8 @@ first: 2026-09-09
 updated: 2026-09-09
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Start with older people's hands, ask them to show rather than tell, and the stories come by themselves.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-09-09]] Learned: Start with older people's hands, ask them to show rather than tell, and the stories come by themselves. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

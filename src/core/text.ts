@@ -33,7 +33,7 @@ export function unix(text: string): string {
 
 /**
  * Text from other people's files must stay text inside a note: one line,
- * with nothing that loads from the web, runs, or closes Dimaag's block.
+ * with nothing that loads from the web, runs, or closes Neurodrill's block.
  * Only marks change, never a word, so a ticked task is still recognised.
  */
 export function tame(text: string): string {

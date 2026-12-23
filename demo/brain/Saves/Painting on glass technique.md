@@ -4,8 +4,8 @@ first: 2026-06-11
 updated: 2026-06-11
 facts: 1
 ---
-%% dimaag:start %%
-> [!dimaag] Right now
+%% neurodrill:start %%
+> [!neurodrill] Right now
 > Pull the brush toward you, paint long strokes from the shoulder, rest your little finger on a mahl stick, and wipe mistakes with a dry cotton bud.
 
 ## Goes with
@@ -14,6 +14,6 @@ facts: 1
 ## Log
 - [[2026-06-11]] Learned: Pull the brush toward you, paint long strokes from the shoulder, rest your little finger on a mahl stick, and wipe mistakes with a dry cotton bud. *(your notes)*
 
-%% dimaag:end %%
+%% neurodrill:end %%
 
-*Write anything below this line. Dimaag reads it, trusts it over everything else, and never edits it.*
+*Write anything below this line. Neurodrill reads it, trusts it over everything else, and never edits it.*

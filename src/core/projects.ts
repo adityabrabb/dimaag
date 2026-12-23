@@ -68,7 +68,7 @@ export async function readProject(
 ): Promise<Chunk | null> {
    const entries = await readdir(folder).catch(() => [] as string[]);
    const files = entries.filter((e) => !SKIP.test(e));
-   // ----- A vault made by Dimaag must never be read as its own source.
+   // ----- A vault made by Neurodrill must never be read as its own source.
    if (!files.length || entries.includes(C.DATA_DIR)) return null;
    const readme = files.find((f) => README.test(f));
    const intro = readme ? await inside(folder, readme) : '';

@@ -34,7 +34,7 @@ function fontRules(): string {
       }
       for (const rule of [...list]) {
          const text = rule.cssText;
-         if (text.startsWith('@font-face') && text.includes('Dimaag')) {
+         if (text.startsWith('@font-face') && text.includes('Neurodrill')) {
             rules.push(text);
          }
       }
@@ -60,7 +60,7 @@ export async function savePoster(
    line: string, home: string,
 ): Promise<string> {
    const room = activeDocument.body.createDiv(
-      { cls: 'dimaag-view dimaag-poster' });
+      { cls: 'neurodrill-view neurodrill-poster' });
    try {
       const quiet = (): void => undefined;
       drawTitle(room);
@@ -74,7 +74,7 @@ export async function savePoster(
       draw(svg, 'rect', { width: WIDTH, height: HEIGHT, fill: paper });
       const origin = room.getBoundingClientRect();
       for (const part of [...room.querySelectorAll<SVGSVGElement>(
-         '.dimaag-title, .dimaag-head')]) {
+         '.neurodrill-title, .neurodrill-head')]) {
          const box = part.getBoundingClientRect();
          const copy = part.cloneNode(true) as SVGSVGElement;
          freeze(part, copy);
@@ -97,8 +97,8 @@ export async function savePoster(
             'font-family': font }).textContent = text;
       };
       say('Phrenology was nonsense. This one is measured.', HEIGHT - 78, 41,
-         'Dimaag Rozha');
-      say(line, HEIGHT - 33, 28, 'Dimaag Fell');
+         'Neurodrill Rozha');
+      say(line, HEIGHT - 33, 28, 'Neurodrill Fell');
       const canvas = room.createEl('canvas');
       canvas.width = WIDTH * SCALE;
       canvas.height = HEIGHT * SCALE;
