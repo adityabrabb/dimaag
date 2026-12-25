@@ -1,8 +1,9 @@
 // The settings someone starts with, shared by the plugin and the CLI.
 import { existsSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
-import { join, resolve } from 'node:path';
-import { findClaude } from './model';
+import { resolve } from 'node:path';
+import { agents } from './agents';
+import { thinkersHere } from './thinkers';
 import type { Config } from './types';
 
 const JOBS = 4;
@@ -13,12 +14,18 @@ export function firstConfig(): Config {
       sources: { chats: [], projects: [], notes: [], graphs: [] } };
 }
 
+/** Every folder on this computer where an agent keeps its chats. */
+export function chatFolders(): string[] {
+   return agents().flatMap(({ chats }) => chats.map((logs) => logs.folder))
+      .filter((folder) => existsSync(folder));
+}
+
 /** What the first-run form offers. It counts once its button is pressed. */
 export function suggested(): Config {
    const first = firstConfig();
-   const logs = join(homedir(), '.claude', 'projects');
-   if (existsSync(logs)) first.sources.chats = [logs];
-   if (findClaude()) first.model = 'haiku';
+   first.sources.chats = chatFolders();
+   const thinker = thinkersHere().find(({ suggest }) => suggest);
+   if (thinker) [first.model] = Object.keys(thinker.offer);
    return first;
 }
 

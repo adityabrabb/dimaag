@@ -105,7 +105,7 @@ export async function serve(store: Store): Promise<void> {
          send({ id, result: {
             protocolVersion: params?.protocolVersion ?? PROTOCOL,
             capabilities: { tools: {} },
-            serverInfo: { name: 'neurodrill', version: '0.2.0' } } });
+            serverInfo: { name: 'neurodrill', version: '0.3.0' } } });
       } else if (method === 'ping') {
          send({ id, result: {} });
       } else if (method === 'tools/list') {

@@ -99,10 +99,11 @@ async function gather(
    config: Config, store: Store, tell: Tell,
 ): Promise<{
    chunks: Chunk[]; names: string[]; counts: Brief['sources'];
+   unread: string[];
 }> {
    const { sources } = config;
    const here = (path: string): string => realPath(path, store.folder);
-   const { chunks: chats, chats: chatCount } =
+   const { chunks: chats, chats: chatCount, unread } =
       await readChats(sources.chats.map(here), tell);
    tell('Reading your projects and notes');
    const projects = await readProjects(sources.projects.map(here));
@@ -114,6 +115,7 @@ async function gather(
       names: projects.names,
       counts: { chats: chatCount, projects: projects.names.length,
          saves: notes.saves },
+      unread,
    };
 }
 
@@ -132,10 +134,12 @@ export async function fill(
    const cache = new Cache(store);
    const lost = lostFolders(config, store.folder);
    const chosen = Object.values(config.sources).flat().length > 0;
-   const { chunks, names, counts } = await gather(config, store, tell);
+   const { chunks, names, counts, unread } =
+      await gather(config, store, tell);
    if (!chosen || !chunks.length) {
       throw new Error(lost.length ? `I cannot find ${lost.join(', ')}.`
-         : 'There is nothing to read yet. Choose a folder first.');
+         : unread[0] ?? 'There is nothing to read yet. Choose a folder '
+         + 'first.');
    }
    const found = await digest(chunks, config.owner, names, model, cache,
       config.jobs, tell);
@@ -161,7 +165,7 @@ export async function fill(
          P.renderEntity(entity, linker, leads, shelf.ticked));
    }
    const days = await writeDays(entities, linker, shelf);
-   found.failed.push(...lost.map((path) =>
+   found.failed.push(...unread, ...lost.map((path) =>
       `Cannot find ${path}, so its old notes were kept.`));
    // ----- After a bad run a note may only look unneeded, so none is
    // ----- removed until everything could be read. The same goes when a

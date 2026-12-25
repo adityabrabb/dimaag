@@ -1,9 +1,9 @@
 {
    "id": "neurodrill",
    "name": "Neurodrill",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "minAppVersion": "1.8.0",
-   "description": "A second brain that fills itself from your Claude Code chats, projects and saved videos, drawn as an 1842 head you can talk to.",
+   "description": "A second brain that fills itself from your AI chats, projects and saved videos, drawn as an 1842 head you can talk to.",
    "author": "adityabrabb",
    "authorUrl": "https://github.com/adityabrabb",
    "isDesktopOnly": true

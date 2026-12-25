@@ -340,6 +340,7 @@
 .neurodrill-slot .setting-item-name { color: var(--ink); font-size: 18px; }
 .neurodrill-slot .setting-item-description { color: #4b3c2a; font-size: 15px; }
 .neurodrill-stage .neurodrill-slot input,
+.neurodrill-stage .neurodrill-slot textarea,
 .neurodrill-stage .neurodrill-slot select {
    width: min(38cqw, 330px);
    height: 36px;
@@ -349,6 +350,15 @@
    background-color: #fff;
    box-shadow: none;
    font: 16px 'Neurodrill Fell', Georgia, serif;
+}
+/* one folder on each line, however long its path is */
+.neurodrill-stage .neurodrill-slot textarea {
+   height: auto;
+   min-height: 36px;
+   padding: 5px 8px;
+   line-height: 1.3;
+   white-space: pre;
+   resize: none;
 }
 /* the start button stays in sight while the form scrolls */
 .neurodrill-start span { margin-left: 14px; font-style: italic; }

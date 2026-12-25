@@ -15,6 +15,7 @@ projects and saved videos. Set `NEURODRILL_VAULT` to the folder, or add
 | Start of a session, or "what should I do" | `neurodrill today` |
 | The user decides, corrects or learns something | `neurodrill remember "<one plain sentence>"` |
 | They ask to refresh the brain | `neurodrill fill` |
+| They want another agent to search it too | `neurodrill connect <agent>`, then the same with `--yes` once they agree to what it shows |
 
 If the `brain_ask`, `brain_today`, `brain_read` and `brain_remember` tools are
 connected, use those in place of the commands.

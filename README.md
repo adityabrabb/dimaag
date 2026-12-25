@@ -13,8 +13,8 @@ lot the hard way.
 
 ## What it does
 
-- **Fills itself.** Point it at your Claude Code chats, a folder of projects
-  and a folder of notes or transcripts. It files what it finds under Projects,
+- **Fills itself.** It finds the chats of [your AI agents](#which-agents), and
+  you add a folder of projects or of notes and transcripts. It files what it finds under Projects,
   People, Ideas, Lessons, Tools, Saves, Deadlines, Money, Taste, Goals and
   Days.
 - **Tells you what you forgot you had.** A video you saved in April is the
@@ -23,8 +23,8 @@ lot the hard way.
 - **Answers with sources.** Ask it anything. Each number in the answer opens
   the note it came from.
 - **Starts your day.** What is due, what you left open, and what you forgot.
-- **Remembers for your AI too.** Claude Code, or any agent that speaks MCP, can
-  search the same brain. The head lights up when it does.
+- **Remembers for your AI too.** Claude Code, Codex, Cursor or any other agent
+  that speaks MCP can search the same brain. The head lights up when it does.
 - **Is only a folder of Markdown.** No account and no database. Delete the
   plugin and the notes are still yours.
 
@@ -34,9 +34,24 @@ lot the hard way.
 
 You need Obsidian on a computer, and one of these to do the thinking:
 
-- [Claude Code](https://claude.com/claude-code), signed in. The best notes.
+- [Claude Code](https://claude.com/claude-code),
+  [Codex](https://github.com/openai/codex) or
+  [OpenCode](https://opencode.ai), signed in. The best notes.
 - [Ollama](https://ollama.com). Free and offline, with simpler notes.
-- Nothing. Neurodrill then files by rule and answers with quotes.
+- Nothing. Neurodrill then files projects and notes by rule and answers with
+  quotes. Chats wait until somebody can read them.
+
+**From the terminal, for every agent at once:**
+
+```sh
+npm install --global https://github.com/adityabrabb/neurodrill/releases/latest/download/neurodrill.tgz
+neurodrill setup
+```
+
+It finds the agents on your computer, asks which chats it may read, who does the
+thinking and which agents may search the brain, and shows the whole plan. Nothing
+happens before you say yes. Open the new folder in Obsidian, and add the plugin
+in one of the two ways below if you want the head as well.
 
 **With BRAT.** Install the BRAT plugin, choose *Add beta plugin* and enter
 `adityabrabb/neurodrill`.
@@ -70,15 +85,18 @@ the folders you chose, which can be outside the vault.
 | Who does the thinking | What is sent |
 |---|---|
 | Claude | To Anthropic, through your own Claude Code login: the text being read, your name, the names of your projects, what you wrote in your notes, and each question with the notes that match it |
+| Codex | The same, to OpenAI, through your own Codex login. Your own `~/.codex/AGENTS.md` goes along if you have one |
+| OpenCode | The same, to the company that runs the model OpenCode is set to. Some free models keep what they are sent |
 | Ollama | Nothing. Models that run on Ollama's own servers are refused |
 | Nobody | Nothing |
 
-- **An agent you connect is a separate choice.** Give Claude Code or another
-  online agent the tools or the skill below, and whatever it reads from the
+- **An agent you connect is a separate choice.** Give an online agent the tools
+  or the skill below, and whatever it reads from the
   brain goes to the company behind it, whoever does the thinking here.
 - **From chats** it takes what you typed or pasted, the end of each reply, and
-  the summary Claude Code writes when a chat grows too long. The files and commands
-  your agent ran are skipped, though a summary can mention them.
+  the summary Claude Code writes when a chat grows too long. Files your agent
+  read and commands it ran are skipped, though a summary can mention them.
+  Another agent's database is only ever opened for reading.
 - **From projects** it takes the README, the names of files and packages, the
   repository's address and recent commit messages, not your code.
 - **Keys, tokens and passwords are masked** before a model or an agent sees
@@ -87,8 +105,9 @@ the folders you chose, which can be outside the vault.
 - **Phone numbers and addresses** are sent like any other text. The model is
   told to keep them out of the notes, which is a request, not a guarantee. With
   nobody thinking, they are copied as they are.
-- **It starts two programs:** `git`, to read history, and `claude`, when you
-  chose Claude.
+- **It starts two programs:** `git`, to read history, and the agent you chose to
+  do the thinking. That agent gets no tools, so a trap hidden in a chat has
+  nothing to use. `connect` also has `claude` add the brain to its own settings.
 - **The hidden folder `.neurodrill`** in your vault holds the settings, the
   model's answers and your last 200 questions. If you sync or publish the
   vault, they go along.
@@ -113,24 +132,39 @@ the folders you chose, which can be outside the vault.
 ## For your agent and your terminal
 
 ```sh
-npm install --global https://github.com/adityabrabb/neurodrill/releases/latest/download/neurodrill.tgz
-
-neurodrill fill     --vault ~/my-brain --model haiku --chats ~/.claude/projects \
-                    --projects ~/code --notes ~/transcripts
-neurodrill ask      "what did I decide about pricing?" --vault ~/my-brain
-neurodrill today    --vault ~/my-brain
-neurodrill remember "The client wants blue, not green." --vault ~/my-brain
+neurodrill setup                                # everything, one yes
+neurodrill fill     --vault ~/brain             # read what is new
+neurodrill ask      "what did I decide about pricing?" --vault ~/brain
+neurodrill today    --vault ~/brain
+neurodrill remember "The client wants blue, not green." --vault ~/brain
+neurodrill connect  --vault ~/brain             # agents you added later
+neurodrill disconnect                           # take it out of all of them
 ```
 
-To let Claude Code search the brain by itself:
+`neurodrill --help` lists every flag. `connect cursor` does only Cursor. It adds
+one entry to the agent's own settings, reads the file back, and leaves it alone
+when anything else would change or the file has a mistake in it.
 
-```sh
-claude mcp add --scope user neurodrill -- neurodrill mcp --vault ~/my-brain
-```
+A connected agent has four tools: `brain_ask`, `brain_read`, `brain_today` and
+`brain_remember`. What it remembers waits in the inbox until the next refresh.
+An agent that is not in the list can run `neurodrill mcp --vault ~/brain` as an MCP
+server. Prefer a skill? Copy `skill/` to `~/.claude/skills/neurodrill/`.
 
-That adds four tools: `brain_ask`, `brain_read`, `brain_today` and
-`brain_remember`. What your agent remembers waits in the inbox until the next
-refresh. Prefer a skill? Copy `skill/` to `~/.claude/skills/neurodrill/`.
+### Which agents
+
+| | Reads its chats | Can search the brain | Can do the thinking |
+|---|---|---|---|
+| Claude Code, Codex, OpenCode | yes | yes | yes |
+| Gemini CLI, Qwen Code, iFlow, Copilot CLI, Cursor, Goose, Crush, Cline CLI, Kilo, Droid, Amp, Continue, Kimi, Kiro, Grok, Vibe, Hermes, OpenClaw | yes | yes | |
+| Pi, Oh My Pi | yes | | |
+| Antigravity | | yes | |
+| Aider | yes, with `--chats <your projects>` | | |
+
+Claude Code, Codex, OpenCode and Continue were tried on real chats. The others
+follow what is known of each agent's files and were tested on made-up chats, so
+if yours comes out wrong or empty, please
+[open an issue](https://github.com/adityabrabb/neurodrill/issues). OpenCode, Kilo,
+Goose, Crush and Hermes keep a database, which takes Node 22.13 to read.
 
 **Code maps.** If you use [Graphify](https://github.com/Graphify-Labs/graphify),
 give Neurodrill the folder that holds its output. Each project's note then says how
@@ -175,6 +209,9 @@ Made on the way, and useful without it:
   mirrored and traced.
 - **The type** is Rozha One and IM Fell English, both under the SIL Open Font
   License. The licences are in `art/fonts`.
+- **Where agents keep their chats** I learned from
+  [agentsview](https://github.com/kenn-io/agentsview), and where they list their
+  servers from [add-mcp](https://github.com/neondatabase/add-mcp).
 - **The ideas** owe a lot to [GBrain](https://github.com/garrytan/gbrain) and
   Graphify. Neurodrill is not affiliated with or endorsed by either of them, or by
   Obsidian or Anthropic.

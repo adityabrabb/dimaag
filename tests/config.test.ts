@@ -1,14 +1,18 @@
 // Source folders may be typed in the ways people really write them.
 import assert from 'node:assert/strict';
-import { homedir } from 'node:os';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import {
    firstConfig, readConfig, realPath, suggested,
 } from '../src/core/config';
 import {
-   findClaude, guarded, pickModel, readJson, whereItGoes,
+   guarded, pickModel, readJson, whereItGoes,
 } from '../src/core/model';
+import {
+   codexModel, THINKERS, thinkersHere,
+} from '../src/core/thinkers';
 import { ScriptedModel } from './helpers';
 
 test('"~" is the home folder', () => {
@@ -29,8 +33,8 @@ test('a new brain has chosen nothing, and the form only suggests', () => {
    assert.equal(model, 'off');
    assert.deepEqual(Object.values(sources).flat(), []);
    const offer = suggested();
-   // ----- depends on whether Claude Code is on this computer
-   assert.ok(['haiku', 'off'].includes(offer.model));
+   // ----- depends on the agents on this computer
+   assert.ok(['haiku', 'codex', 'off'].includes(offer.model));
    assert.deepEqual([offer.sources.projects, offer.sources.notes], [[], []]);
 });
 
@@ -49,7 +53,8 @@ test('a slip in the model setting never sends text anywhere', () => {
    for (const off of ['off', 'Off', ' off ', '', undefined]) {
       assert.equal(pickModel(off), null);
    }
-   for (const slip of ['none', 'llama3.2', 'haiku2', 'ollama']) {
+   for (const slip of ['none', 'llama3.2', 'haiku2', 'ollama', 'codex:',
+      'codexx', 'gemini', 'opencode:--auto', 'codex:-c']) {
       assert.throws(() => pickModel(slip), /no model called/, slip);
    }
    assert.equal(pickModel('Ollama: llama3.2')?.label, 'Ollama (llama3.2)');
@@ -65,7 +70,44 @@ test('says plainly where the text goes', () => {
    assert.equal(whereItGoes('off'), 'Nothing leaves this computer.');
    assert.equal(whereItGoes('ollama:llama3.2'),
       'It stays on this computer.');
-   if (findClaude()) assert.match(whereItGoes('haiku'), /Anthropic/);
+   const company: Record<string, RegExp> = { Claude: /Anthropic/,
+      Codex: /OpenAI/, OpenCode: /company that runs the model/ };
+   for (const { name, offer } of thinkersHere()) {
+      for (const setting of Object.keys(offer)) {
+         assert.match(whereItGoes(setting), company[name], setting);
+      }
+   }
+});
+
+test('Codex answers with the model the person chose in it', async () => {
+   const folder = await mkdtemp(join(tmpdir(), 'neurodrill-codex-'));
+   const file = join(folder, 'config.toml');
+   try {
+      assert.equal(codexModel(folder), '');
+      await writeFile(file, 'model = "kite-2"\n\n[profiles.work]\n'
+         + 'model = "other"\n');
+      assert.equal(codexModel(folder), 'kite-2');
+      await writeFile(file, '[profiles.work]\nmodel = "other"\n');
+      assert.equal(codexModel(folder), '');
+   } finally {
+      await rm(folder, { recursive: true, force: true });
+   }
+});
+
+test('an agent that thinks gets no way to act on what it reads', () => {
+   const asked = Object.fromEntries(THINKERS.map(({ name, ask }) =>
+      [name, ask('Reply with "JSON".', 'kite')]));
+   const claude = asked.Claude.args;
+   assert.equal(claude[claude.indexOf('--tools') + 1], '');
+   const codex = asked.Codex.args.join(' ');
+   assert.match(codex, /--ignore-user-config .*--sandbox read-only /);
+   assert.match(codex, /--disable shell_tool --disable unified_exec /);
+   assert.match(codex, /instructions="Reply with \\"JSON\\"\."/);
+   const { agent } = JSON.parse(
+      asked.OpenCode.env?.OPENCODE_CONFIG_CONTENT ?? '') as {
+      agent: Record<string, { permission: object }>;
+   };
+   assert.deepEqual(agent.neurodrill.permission, { '*': 'deny' });
 });
 
 test('reads the JSON in a chatty or a cut-off reply', () => {

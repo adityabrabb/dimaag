@@ -1,7 +1,6 @@
-// The command line: fill, ask, today, remember, and the MCP server.
-import { resolve } from 'node:path';
+// The command line: every command, and what it prints.
+import { agents } from '../core/agents';
 import { look, noteReading } from '../core/ask';
-import { readConfig, realPath } from '../core/config';
 import * as C from '../core/constants';
 import { fill, readData, readPages } from '../core/fill';
 import { pickModel, whereItGoes } from '../core/model';
@@ -9,82 +8,32 @@ import { inboxPages, remember } from '../core/remember';
 import { hideSecrets } from '../core/secrets';
 import { DiskStore } from '../core/store';
 import { daysBetween, dayOf } from '../core/text';
-import type { Brief, Config } from '../core/types';
+import type { Brief } from '../core/types';
+import { configOf, parse, vaultOf, type Args } from './args';
+import {
+   make, planConnect, planDisconnect, serverArgs, type Change,
+} from './connect';
+import { confirm, terminal } from './dialog';
 import { serve } from './mcp';
+import { CONNECTED, describe, setup } from './setup';
 
 const HELP = `neurodrill: a second brain that fills itself
 
+  neurodrill setup     finds your AI agents, asks what to use, does the rest
+
   neurodrill fill      --vault <folder> [--projects <folder>] [--notes <path>]
                        [--chats <folder>] [--graphs <folder>] [--owner <name>]
-                       [--model haiku|sonnet|ollama:<name>|off] [--jobs 4]
+                       [--model haiku|sonnet|codex|opencode|ollama:<name>|off]
+                       [--jobs 4]
   neurodrill ask       "<question>"  [--vault <folder>] [--limit 6]
   neurodrill today     [--vault <folder>]
   neurodrill remember  "<something>" [--vault <folder>]
+  neurodrill connect   [agent...] [--vault <folder>] [--yes]
+  neurodrill disconnect [agent...] [--yes]
   neurodrill mcp       [--vault <folder>]
 
 Settings are saved in the vault, so later runs only need --vault.
 Set NEURODRILL_VAULT to leave that out as well.`;
-
-const WHO = `Who should do the thinking? Add one of these:
-  --model haiku          your Claude login, so the text goes to Anthropic
-  --model ollama:<name>  a model on this computer
-  --model off            nobody, file by rule`;
-
-/** Flags after the command, plus the words that are not flags. */
-interface Args {
-   words: string[];
-   flags: Map<string, string[]>;
-}
-
-/** A mistyped "--model off" must not quietly use the saved model. */
-const FLAGS = new Set(['vault', 'projects', 'notes', 'chats', 'graphs',
-   'owner', 'model', 'jobs', 'limit']);
-
-/** Split the command line. A flag may be given more than once. */
-function parse(argv: string[]): Args {
-   const args: Args = { words: [], flags: new Map() };
-   for (let i = 0; i < argv.length; i++) {
-      if (argv[i].startsWith('--')) {
-         const name = argv[i].slice(2);
-         if (!FLAGS.has(name)) throw new Error(`There is no --${name}.`);
-         const value = argv[++i];
-         if (value === undefined) throw new Error(`--${name} needs a value.`);
-         args.flags.set(name, [...args.flags.get(name) ?? [], value]);
-      } else {
-         args.words.push(argv[i]);
-      }
-   }
-   return args;
-}
-
-/** The vault folder, from the flag or the environment. */
-function vaultOf(args: Args): string {
-   const vault = args.flags.get('vault')?.[0] ?? process.env.NEURODRILL_VAULT;
-   if (!vault) throw new Error('Which vault? Add --vault <folder>.');
-   return resolve(realPath(vault));
-}
-
-/** Saved settings, with anything on the command line laid over them. */
-async function configOf(args: Args, store: DiskStore): Promise<Config> {
-   const text = await store.read(C.CONFIG_PATH);
-   if (!text && !args.flags.has('model')) throw new Error(WHO);
-   const saved = readConfig(text);
-   const list = (name: string, old: string[]): string[] =>
-      args.flags.get(name)?.map((p) => resolve(realPath(p))) ?? old;
-   const one = (name: string, old: string): string =>
-      args.flags.get(name)?.[0] ?? old;
-   return {
-      owner: one('owner', saved.owner),
-      model: one('model', saved.model),
-      jobs: Number(one('jobs', '')) || saved.jobs,
-      sources: {
-         chats: list('chats', saved.sources.chats),
-         projects: list('projects', saved.sources.projects),
-         notes: list('notes', saved.sources.notes),
-         graphs: list('graphs', saved.sources.graphs),
-      },
-   };
-}
 
 /** Fill the vault and report in a few lines. */
 async function runFill(args: Args): Promise<void> {
@@ -155,6 +104,25 @@ async function runRemember(args: Args): Promise<void> {
    console.log(`Saved to ${await remember(store, text)}`);
 }
 
+/** Show what will change in the settings of other agents, and do it. */
+async function change(
+   plan: Change[], args: Args, warning = '',
+): Promise<void> {
+   const dialog = terminal();
+   [...describe(plan), warning].filter(Boolean)
+      .forEach((line) => { dialog.say(line); });
+   if (!plan.some(({ done, why }) => !done && !why)) {
+      dialog.say('Nothing to change.');
+   } else if (await confirm(dialog, args.flags.has('yes'))
+      && !await make(plan, dialog.say)) process.exitCode = 2;
+}
+
+/** Set everything up, then fill the brain for the first time. */
+async function runSetup(args: Args): Promise<void> {
+   const vault = await setup(args, terminal());
+   if (vault) await runFill(parse(['--vault', vault]));
+}
+
 /** Pick the command and run it. */
 async function main(): Promise<void> {
    const [command, ...rest] = process.argv.slice(2);
@@ -163,11 +131,17 @@ async function main(): Promise<void> {
       return;
    }
    const args = parse(rest);
-   if (command === 'fill') await runFill(args);
+   if (command === 'setup') await runSetup(args);
+   else if (command === 'fill') await runFill(args);
    else if (command === 'ask') await runAsk(args);
    else if (command === 'today') await runToday(args);
    else if (command === 'remember') await runRemember(args);
-   else if (command === 'mcp') await serve(new DiskStore(vaultOf(args)));
+   else if (command === 'connect') {
+      await change(await planConnect(serverArgs(vaultOf(args)), agents(),
+         args.words), args, CONNECTED);
+   } else if (command === 'disconnect') {
+      await change(await planDisconnect(agents(), args.words), args);
+   } else if (command === 'mcp') await serve(new DiskStore(vaultOf(args)));
    else console.log(HELP);
 }
 

@@ -121,7 +121,7 @@ export interface Model {
 
 /** Where to look for material. Empty lists are skipped. */
 export interface Sources {
-   /** Claude Code log folders. */
+   /** Folders where AI agents keep their chats. */
    chats: string[];
    /** Folders whose children are projects. */
    projects: string[];

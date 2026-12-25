@@ -1,200 +1,167 @@
-// Reads Claude Code chat logs and boils each one down to what was said.
+// Finds the chats of every agent and boils each one down to what was said.
 import { createReadStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { basename, extname, isAbsolute, join, relative } from 'node:path';
 import { createInterface } from 'node:readline';
-import * as C from './constants';
-import { hideSecrets } from './secrets';
-import { clip, dayOf, ends } from './text';
+import { agents, ELSEWHERE, type Agent, type Logs } from './agents';
+import { readDatabase } from './databases';
+import { mayMatter, Talk, type LogRecord } from './talk';
 import type { Chunk, Tell } from './types';
 
-/** One line of a chat, already trimmed. */
-interface Turn {
-   when: string;
-   who: 'YOU' | 'AI' | 'RECAP';
-   text: string;
+/** A file with one chat in it, or many. */
+export interface Log {
+   /** Nobody in particular, for a folder that belongs to no agent. */
+   agent: string | null;
+   path: string;
+   time: number;
 }
 
-/** The parts of a log record this module looks at. */
-interface LogRecord {
-   type?: string;
-   timestamp?: string;
-   cwd?: string;
-   isSidechain?: boolean;
-   isMeta?: boolean;
-   entrypoint?: string;
-   origin?: { kind?: string };
-   aiTitle?: string;
-   customTitle?: string;
-   message?: { content?: string | { type?: string; text?: string }[] };
-}
-
-const RECAP_START = 'This session is being continued from a previous';
-const RECAP_CHARS = 5000;
-
-/** Pull readable text out of either form of message content. */
-function contentText(record: LogRecord): string {
-   const content = record.message?.content;
-   if (typeof content === 'string') return content;
-   if (!Array.isArray(content)) return '';
-   return content
-      .filter((part) => part.type === 'text' && part.text)
-      .map((part) => part.text)
-      .join('\n');
-}
-
-/** Remove machinery the tools inject around a person's words. */
-function clean(text: string): string {
-   return text
-      .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
-      .replace(/<(ide_[a-z_]+)>[\s\S]*?<\/\1>/g, '')
-      .replace(/<(command-[a-z]+|local-command-[a-z]+)>[\s\S]*?<\/\1>/g, '')
-      .replace(/<pasted_content[\s\S]*?<\/pasted_content[^>]*>/g,
-         (block) => clip(hideSecrets(block.replace(/<[^>]+>/g, ' ')), 400))
-      .replace(/\[Image[^\]]*\]/g, '')
-      .trim();
-}
-
-/** Decide quickly, without parsing, whether a log line can matter. */
-function mayMatter(line: string): boolean {
-   if (line.length > C.MAX_LOG_LINE) return false;
-   const start = line.slice(0, 40);
-   if (start.startsWith('{"type":"api-') || start.includes('data-flow')) {
-      return false;
-   }
-   return line.includes('"type":"user"')
-      || line.includes('"type":"assistant"')
-      || start.includes('-title"');
-}
-
-/** Turn a log record into a chat line, or null when it is machinery. */
-function toTurn(record: LogRecord): Turn | null {
-   if (record.isSidechain || !record.timestamp) return null;
-   const when = record.timestamp;
-   if (record.type === 'assistant') {
-      const text = contentText(record).trim();
-      return text ? { when, who: 'AI', text } : null;
-   }
-   if (record.type !== 'user') return null;
-   const raw = contentText(record);
-   if (raw.startsWith(RECAP_START)) {
-      return { when, who: 'RECAP',
-         text: ends(hideSecrets(raw), RECAP_CHARS) };
-   }
-   const typed = record.origin
-      ? record.origin.kind === 'human'
-      : !record.isMeta && !raw.trimStart().startsWith('<');
-   if (!typed || record.entrypoint === 'sdk-cli') return null;
-   const text = clean(raw);
-   return text ? { when, who: 'YOU', text } : null;
-}
-
-/** Keep every human line, and only the last AI line of each reply. */
-function squeeze(turns: Turn[]): Turn[] {
-   const out: Turn[] = [];
-   turns.forEach((turn, i) => {
-      if (turn.who === 'AI' && turns[i + 1]?.who === 'AI') return;
-      const limit = turn.who === 'YOU'
-         ? C.USER_TURN_CHARS : C.CLAUDE_TURN_CHARS;
-      // ----- masked before cutting, so half a key is never left over
-      const text = turn.who === 'RECAP' ? turn.text
-         : ends(hideSecrets(turn.text), limit);
-      out.push({ ...turn, text });
-   });
-   return out;
-}
-
-/** Cut a chat into pieces small enough for one question to the model. */
-function toChunks(turns: Turn[], source: string): Chunk[] {
-   const chunks: Chunk[] = [];
-   let lines: string[] = [];
-   let size = 0;
-   let day = '';
-   const flush = (): void => {
-      if (lines.length) {
-         chunks.push({ source, date: day, text: lines.join('\n') });
-      }
-      lines = [];
-      size = 0;
-   };
-   for (const turn of turns) {
-      const today = dayOf(new Date(turn.when));
-      const line = `${today !== day || !lines.length
-         ? `\n# ${today}\n` : ''}${turn.who}: ${turn.text}`;
-      if (size + line.length > C.CHUNK_CHARS) {
-         flush();
-         lines.push(`\n# ${today}`);
-      }
-      day = today;
-      lines.push(line);
-      size += line.length;
-   }
-   flush();
-   return chunks;
-}
-
-/** Read one log. Returns nothing for robot chats and empty ones. */
-export async function readChat(path: string): Promise<Chunk[]> {
-   const turns: Turn[] = [];
-   let title = '';
-   let folder = '';
+/** A log with one record on each line. */
+async function readLines(path: string, time: number): Promise<Talk[]> {
+   const talk = new Talk(time);
    const lines = createInterface({
       input: createReadStream(path, 'utf8'), crlfDelay: Infinity,
    });
    for await (const line of lines) {
       if (!mayMatter(line)) continue;
-      let record: LogRecord;
       try {
-         record = JSON.parse(line) as LogRecord;
+         talk.add(JSON.parse(line) as LogRecord);
       } catch {
          continue; // ----- a half-written last line is normal
       }
-      title = record.customTitle ?? record.aiTitle ?? title;
-      folder = folder || (record.cwd ?? '');
-      const turn = toTurn(record);
-      if (turn) turns.push(turn);
    }
-   const human = turns.filter((t) => t.who === 'YOU').length;
-   if (human < C.MIN_HUMAN_TURNS) return [];
-   const opener = turns.find((t) => t.who === 'YOU')?.text ?? '';
-   // ----- the first message names the chat, so it is masked before cutting
-   const name = hideSecrets(title) || clip(hideSecrets(opener), 60)
-      || basename(folder);
-   return toChunks(squeeze(turns), `Claude chat: ${name}`);
+   return [talk];
 }
 
-/** Find every main chat log below the given folders. */
-export async function listChats(folders: string[]): Promise<string[]> {
-   const found: { path: string; time: number }[] = [];
-   for (const folder of folders) {
-      const projects = await readdir(folder, { withFileTypes: true })
-         .catch(() => []);
-      for (const project of projects) {
-         if (!project.isDirectory()) continue;
-         const home = join(folder, project.name);
-         for (const file of await readdir(home).catch(() => [])) {
-            if (!file.endsWith('.jsonl')) continue;
-            const path = join(home, file);
-            const info = await stat(path).catch(() => null);
-            if (info) found.push({ path, time: info.mtimeMs });
-         }
-      } // ----- end of projects
+/** A log that is one large record, with a list of messages in it. */
+interface Document {
+   title?: string;
+   kind?: string;
+   workspaceDirectory?: string;
+   messages?: LogRecord[];
+   history?: LogRecord[];
+}
+
+/** Read a chat that is written as one document. */
+async function readDocument(path: string, time: number): Promise<Talk[]> {
+   const { title, kind, workspaceDirectory: cwd, messages, history } =
+      JSON.parse(await readFile(path, 'utf8')) as Document;
+   const talk = new Talk(time);
+   talk.add({ type: 'session', title, kind, cwd });
+   for (const record of messages ?? history ?? []) talk.add(record);
+   return [talk];
+}
+
+/** Read what Aider wrote in one project: many chats, as Markdown. */
+async function readAider(path: string, time: number): Promise<Talk[]> {
+   const START = /^# aider chat started at /m;
+   const [, ...chats] = (await readFile(path, 'utf8')).replace(/\r/g, '')
+      .split(START);
+   return chats.map((chat) => {
+      const [when, ...lines] = chat.split('\n');
+      const talk = new Talk(Date.parse(when.replace(' ', 'T')) || time);
+      // ----- "#### " is the person, "> " a tool, and the rest is the AI
+      const text = lines.filter((line) => !/^>(?: |$)/.test(line)).join('\n');
+      for (const [, typed, reply] of
+         text.matchAll(/((?:^#### .*\n?)+)((?:(?!#### ).*\n?)*)/gm)) {
+         talk.add({ role: 'user',
+            content: typed.replace(/^#### (.*?) *$/gm, '$1') });
+         talk.add({ role: 'assistant', content: reply });
+      }
+      return talk;
+   });
+}
+
+/** How to read a file, by the end of its name. */
+const READERS: Record<string,
+   (path: string, time: number) => Promise<Talk[]> | Talk[]> = {
+   '.jsonl': readLines, '.json': readDocument, '.md': readAider,
+   '.db': readDatabase,
+};
+
+/** Read one log. Returns nothing for robot chats and empty ones. */
+export async function readLog({ agent, path, time }: Log): Promise<Chunk[][]> {
+   const talks = await READERS[extname(path)](path, time);
+   return talks.map((talk) => talk.chunks(agent))
+      .filter((chunks) => chunks.length);
+}
+
+/** Files that fit a pattern such as "*" + "/chats/*.json". */
+async function match(folder: string, pattern: string): Promise<string[]> {
+   const [first, ...rest] = pattern.split('/');
+   const form = new RegExp(`^${first.replace(/\./g, '\\.')
+      .replace(/\*/g, '.*')}$`);
+   const found: string[] = [];
+   for (const entry of await readdir(folder, { withFileTypes: true })
+      .catch(() => [])) {
+      if (!form.test(entry.name)) continue;
+      const path = join(folder, entry.name);
+      if (!rest.length) {
+         if (entry.isFile()) found.push(path);
+      } else if (entry.isDirectory()) {
+         found.push(...await match(path, rest.join('/')));
+      }
    }
-   return found.sort((a, b) => a.time - b.time).map((f) => f.path);
+   return found;
+}
+
+/** True when a path is the folder itself or somewhere below it. */
+function isIn(path: string, folder: string): boolean {
+   const way = relative(folder, path);
+   return !way.startsWith('..') && !isAbsolute(way);
+}
+
+/**
+ * Where to look for a folder: every known place around it or below it. A
+ * folder that is not inside one is also searched itself.
+ */
+function placesFor(
+   folder: string, known: Agent[],
+): (Logs & { agent: string | null })[] {
+   const places = known.flatMap(({ name, chats }) =>
+      chats.map((logs) => ({ agent: name, ...logs })));
+   const around = places.filter((place) => isIn(folder, place.folder));
+   if (around.length) return around;
+   return [...ELSEWHERE.map(({ name, files }) =>
+      ({ agent: name, folder, files })),
+   ...places.filter((place) => isIn(place.folder, folder))];
+}
+
+/** Find every main chat log below the given folders, oldest first. */
+export async function listLogs(
+   folders: string[], known = agents(),
+): Promise<Log[]> {
+   const found = new Map<string, Log>();
+   for (const folder of folders) {
+      for (const place of placesFor(folder, known)) {
+         for (const pattern of place.files) {
+            for (const path of await match(place.folder, pattern)) {
+               const info = await stat(path).catch(() => null);
+               if (!info || !isIn(path, folder)) continue;
+               found.set(path, { agent: place.agent, path,
+                  time: info.mtimeMs });
+            }
+         }
+      } // ----- end of places
+   }
+   return [...found.values()].sort((a, b) => a.time - b.time);
 }
 
 /** Read every chat, telling the caller how far along it is. */
 export async function readChats(
-   folders: string[], tell: Tell,
-): Promise<{ chunks: Chunk[]; chats: number }> {
-   const paths = await listChats(folders);
-   const chunks: Chunk[] = [];
-   let chats = 0;
-   for (const [i, path] of paths.entries()) {
-      tell('Reading your chats', i + 1, paths.length);
-      const found = await readChat(path).catch(() => []);
-      if (found.length) chats++;
-      chunks.push(...found);
+   folders: string[], tell: Tell, known = agents(),
+): Promise<{ chunks: Chunk[]; chats: number; unread: string[] }> {
+   const logs = await listLogs(folders, known);
+   const unread: string[] = [];
+   const chats: Chunk[][] = [];
+   for (const [i, log] of logs.entries()) {
+      tell('Reading your chats', i + 1, logs.length);
+      try {
+         chats.push(...await readLog(log));
+      } catch (error) {
+         unread.push(`Cannot read the ${log.agent ?? 'AI'} chats in `
+            + `${basename(log.path)}: ${(error as Error).message}`);
+      }
    }
-   return { chunks, chats };
+   return { chunks: chats.flat(), chats: chats.length, unread };
 }

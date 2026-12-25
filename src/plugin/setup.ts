@@ -2,7 +2,9 @@
 import { Setting } from 'obsidian';
 import { existsSync } from 'node:fs';
 import { realPath } from '../core/config';
-import { findClaude, localModels, whereItGoes } from '../core/model';
+import { whereItGoes } from '../core/model';
+import { localModels } from '../core/ollama';
+import { thinkersHere } from '../core/thinkers';
 import type { Sources } from '../core/types';
 import type NeurodrillPlugin from './main';
 
@@ -15,8 +17,10 @@ interface Row {
 }
 
 const ROWS: readonly Row[] = [
-   { key: 'chats', name: 'Claude Code chats',
-      hint: 'The folder where Claude Code keeps its logs.',
+   { key: 'chats', name: 'AI chats',
+      hint: 'Where your AI agents keep their chats, one folder on each line. '
+         + 'The ones on this computer are filled in. Take out any you want '
+         + 'left alone.',
       example: '~/.claude/projects' },
    { key: 'projects', name: 'Projects folder',
       hint: 'A folder with one folder per project. Reads the README, file '
@@ -30,7 +34,7 @@ const ROWS: readonly Row[] = [
       example: 'C:/code' },
 ];
 
-/** Split "a; b" into clean paths. */
+/** Split lines, or "a; b", into clean paths. */
 function toPaths(value: string): string[] {
    return value.split(/[;\n]/).map((path) => path.trim()).filter(Boolean);
 }
@@ -51,9 +55,10 @@ export function sourceFields(el: HTMLElement, plugin: NeurodrillPlugin): void {
    const { brain } = plugin;
    for (const row of ROWS) {
       const setting = new Setting(el).setName(row.name).setDesc(row.hint);
-      setting.addText((text) => {
-         text.setPlaceholder(row.example)
-            .setValue(brain.config.sources[row.key].join('; '))
+      setting.addTextArea((text) => {
+         const folders = brain.config.sources[row.key];
+         text.inputEl.rows = folders.length || 1;
+         text.setPlaceholder(row.example).setValue(folders.join('\n'))
             .onChange((value) => {
                const paths = toPaths(value);
                const lost = paths.filter((path) =>
@@ -72,17 +77,19 @@ export function modelField(
    el: HTMLElement, plugin: NeurodrillPlugin, changed?: () => void,
 ): void {
    const { brain } = plugin;
-   const claude = findClaude();
+   const here = thinkersHere();
    new Setting(el).setName('Who does the thinking')
-      .setDesc(claude ? 'Claude uses your own Claude Code login, so what is '
-         + 'read goes to Anthropic. Ollama stays on this computer.'
-         : 'Claude Code was not found on this computer. Ollama and filing '
-         + 'by rule both work offline.')
+      .setDesc(here.length ? `${here.map(({ name }) => name).join(' and ')} `
+         + 'would use your own login, so what is read goes to the company '
+         + 'behind it. Ollama stays on this computer.'
+         : 'No agent that can do it was found on this computer. Ollama and '
+         + 'filing by rule both work offline.')
       .addDropdown((list) => {
          const offer = (local: string[]): void => {
             const { model } = brain.config;
-            const names: Record<string, string> = claude
-               ? { haiku: 'Claude Haiku', sonnet: 'Claude Sonnet' } : {};
+            const names: Record<string, string> =
+               Object.fromEntries(here.flatMap((thinker) =>
+                  Object.entries(thinker.offer)));
             for (const name of local) {
                names[`ollama:${name}`] = `Ollama, ${name}`;
             }

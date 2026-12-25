@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { readChat } from '../src/core/chats';
+import { readLog } from '../src/core/chats';
 
 const folder = await mkdtemp(join(tmpdir(), 'neurodrill-chats-'));
 after(() => rm(folder, { recursive: true, force: true }));
@@ -14,8 +14,8 @@ async function chatOf(name: string, records: object[]): Promise<string> {
    const path = join(folder, `${name}.jsonl`);
    await writeFile(path, `${records.map((r) => JSON.stringify(r))
       .join('\n')}\n{"type":"user","mess`);
-   const chunks = await readChat(path);
-   return chunks.map((c) => `${c.source}\n${c.text}`).join('\n');
+   const chats = await readLog({ agent: 'Claude', path, time: 0 });
+   return chats.flat().map((c) => `${c.source}\n${c.text}`).join('\n');
 }
 
 const at = '2026-03-02T09:30:00.000Z';
@@ -29,6 +29,8 @@ test('keeps what the person said and the last line of each reply',
       const text = await chatOf('kite', [
          { type: 'ai-title', aiTitle: 'Kite shop site' },
          said('make the kite shop site'), reply('Looking at files.'),
+         { type: 'api-request-blob', timestamp: at,
+            data: { role: 'user', content: 'noise' } },
          reply('Done, the site is up.'),
          said('make it red <system-reminder>noise</system-reminder>'),
          reply('It is red now.')]);

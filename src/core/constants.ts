@@ -4,6 +4,9 @@ import type { Kind } from './types';
 /** Bump when prompts change, so cached answers are asked for again. */
 export const PROMPT_VERSION = 3;
 
+/** Questions to a model are asked from an empty folder with this name. */
+export const ASK_FOLDER = 'neurodrill-empty';
+
 /** Hidden folder inside the vault for cache and settings. */
 export const DATA_DIR = '.neurodrill';
 export const CONFIG_PATH = `${DATA_DIR}/config.json`;
@@ -18,7 +21,7 @@ export const BLOCK_END = '%% neurodrill:end %%';
 // ----- chunking for the language model
 export const CHUNK_CHARS = 30000;
 export const USER_TURN_CHARS = 1200;
-export const CLAUDE_TURN_CHARS = 1000;
+export const AI_TURN_CHARS = 1000;
 export const README_CHARS = 1800;
 export const NOTE_CHARS = 6000;
 export const COMMITS_SHOWN = 14;

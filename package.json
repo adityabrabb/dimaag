@@ -1,6 +1,6 @@
 {
    "name": "neurodrill",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "description": "A second brain that fills itself from your AI chats, projects and saved videos. Lives in Obsidian as plain Markdown.",
    "type": "module",
    "license": "MIT",
@@ -50,9 +50,11 @@
       "esbuild": "^0.28.2",
       "eslint": "^9.39.5",
       "eslint-plugin-obsidianmd": "^0.6.0",
+      "jsonc-parser": "^3.3.1",
       "obsidian": "^1.16.0",
       "tsx": "^4.23.16",
       "typescript": "^6.0.3",
-      "typescript-eslint": "^8.77.0"
+      "typescript-eslint": "^8.77.0",
+      "yaml": "^2.9.1"
    }
 }
