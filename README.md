@@ -50,8 +50,18 @@ neurodrill setup
 
 It finds the agents on your computer, asks which chats it may read, who does the
 thinking and which agents may search the brain, and shows the whole plan. Nothing
-happens before you say yes. Open the new folder in Obsidian, and add the plugin
-in one of the two ways below if you want the head as well.
+happens before you say yes. Then the brain opens, and from now on `neurodrill`
+alone opens it again:
+
+![The head in the terminal, coloured by how many notes each part holds. Under it a question with two typing mistakes, the answer, and the three notes that fit](docs/terminal.png)
+
+It works like a web search, but over your own notes. It suggests while you type,
+puts typing mistakes right, answers in words, and lists the notes that fit. Type
+the number of a note to open it, or `/` to see the commands.
+
+You do not need Obsidian for that. If you want the big head and the notes linked
+to each other, open the same folder in Obsidian and add the plugin in one of the
+two ways below.
 
 **With BRAT.** Install the BRAT plugin, choose *Add beta plugin* and enter
 `adityabrabb/neurodrill`.
@@ -84,7 +94,7 @@ the folders you chose, which can be outside the vault.
 
 | Who does the thinking | What is sent |
 |---|---|
-| Claude | To Anthropic, through your own Claude Code login: the text being read, your name, the names of your projects, what you wrote in your notes, and each question with the notes that match it |
+| Claude | To Anthropic, through your own Claude Code login: the text being read, your name, the names of your projects, what you wrote in your notes, and each question with the notes that match it, the titles of the others and the dates ahead |
 | Codex | The same, to OpenAI, through your own Codex login. Your own `~/.codex/AGENTS.md` goes along if you have one |
 | OpenCode | The same, to the company that runs the model OpenCode is set to. Some free models keep what they are sent |
 | Ollama | Nothing. Models that run on Ollama's own servers are refused |
@@ -132,14 +142,19 @@ the folders you chose, which can be outside the vault.
 ## For your agent and your terminal
 
 ```sh
+neurodrill                                      # open the brain and search
 neurodrill setup                                # everything, one yes
-neurodrill fill     --vault ~/brain             # read what is new
-neurodrill ask      "what did I decide about pricing?" --vault ~/brain
-neurodrill today    --vault ~/brain
-neurodrill remember "The client wants blue, not green." --vault ~/brain
-neurodrill connect  --vault ~/brain             # agents you added later
+neurodrill fill                                 # read what is new
+neurodrill ask      "what did I decide about pricing?"
+neurodrill today
+neurodrill remember "The client wants blue, not green."
+neurodrill connect                              # agents you added later
 neurodrill disconnect                           # take it out of all of them
 ```
+
+Setup remembers the folder. Add `--vault <folder>` for another brain. In a
+script, or when an agent runs it, `ask` prints the notes that fit and leaves the
+answer to whoever asked.
 
 `neurodrill --help` lists every flag. `connect cursor` does only Cursor. It adds
 one entry to the agent's own settings, reads the file back, and leaves it alone

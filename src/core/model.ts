@@ -45,6 +45,15 @@ export function pickModel(setting?: string): Model | null {
    return guarded(new ProgramModel(thinker, program, model));
 }
 
+/** The model that a setting names, or none when it is gone. */
+export function modelIfAny(setting?: string): Model | null {
+   try {
+      return pickModel(setting);
+   } catch {
+      return null;
+   }
+}
+
 /** Where the text goes with a setting, in one line. */
 export function whereItGoes(setting: string): string {
    try {

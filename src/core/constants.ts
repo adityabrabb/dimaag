@@ -41,6 +41,12 @@ export const BM25_K = 1.4;
 export const BM25_B = 0.6;
 export const TITLE_BOOST = 3.2;
 export const RECENCY_DAYS = 45;
+/** A note of the kind that was asked for counts this much more. */
+export const KIND_BOOST = 2;
+/** Asked for the newest, notes that fit this well go first, by date. */
+export const NEWEST_FIT = 0.75;
+/** Titles that a model gets to see next to the notes themselves. */
+export const TITLES_SHOWN = 400;
 
 // ----- connections
 export const LEAD_MAX_SPREAD = 0.08;
@@ -60,32 +66,45 @@ export interface Part {
    faculty: string;
    /** Reads well after a number: "9 things you are building". */
    hint: string;
+   /** Words in a question that ask for this kind of note. */
+   asked: RegExp;
 }
 
 /** Order matters: it is the order the parts are placed in the skull. */
 export const PARTS: readonly Part[] = [
    { kind: 'project', folder: 'Projects', faculty: 'Constructiveness',
-      hint: 'things you are building' },
+      hint: 'things you are building',
+      asked: /\b(?:projects?|building)\b/gi },
    { kind: 'person', folder: 'People', faculty: 'Friendship',
-      hint: 'people you deal with' },
+      hint: 'people you deal with',
+      asked: /\b(?:who|person|people)\b/gi },
    { kind: 'idea', folder: 'Ideas', faculty: 'Causality',
-      hint: 'things you have not built yet' },
+      hint: 'things you have not built yet',
+      asked: /\b(?:ideas?)\b/gi },
    { kind: 'lesson', folder: 'Lessons', faculty: 'Cautiousness',
-      hint: 'mistakes to make only once' },
+      hint: 'mistakes to make only once',
+      asked: /\b(?:lessons?|learn(?:ed|t)?|mistakes?)\b/gi },
    { kind: 'tool', folder: 'Tools', faculty: 'Individuality',
-      hint: 'tools you have tried' },
+      hint: 'tools you have tried',
+      asked: /\b(?:tools?)\b/gi },
    { kind: 'save', folder: 'Saves', faculty: 'Secretiveness',
-      hint: 'things you saved and forgot' },
+      hint: 'things you saved and forgot',
+      asked: /\b(?:saves?|saved)\b/gi },
    { kind: 'event', folder: 'Deadlines', faculty: 'Time',
-      hint: 'dates to hit' },
+      hint: 'dates to hit',
+      asked: /\b(?:deadlines?|due|events?)\b/gi },
    { kind: 'money', folder: 'Money', faculty: 'Acquisitiveness',
-      hint: 'notes about money' },
+      hint: 'notes about money',
+      asked: /\b(?:money)\b/gi },
    { kind: 'taste', folder: 'Taste', faculty: 'Imitation',
-      hint: 'things you like or hate' },
+      hint: 'things you like or hate',
+      asked: /\b(?:taste)\b/gi },
    { kind: 'goal', folder: 'Goals', faculty: 'Hope',
-      hint: 'places you want to get to' },
+      hint: 'places you want to get to',
+      asked: /\b(?:goals?)\b/gi },
    { kind: 'day', folder: 'Days', faculty: 'Continuity',
-      hint: 'days written down for you' },
+      hint: 'days written down for you',
+      asked: /\b(?:days?|diary|yesterday|today)\b/gi },
 ];
 
 /** Kinds the model may return. Days are built by rule instead. */

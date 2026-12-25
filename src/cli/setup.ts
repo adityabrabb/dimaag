@@ -12,7 +12,8 @@ import { thinkersHere } from '../core/thinkers';
 import type { Config } from '../core/types';
 import { configOf, givenVault, overlay, vaultOf, type Args } from './args';
 import { make, planConnect, serverArgs, type Change } from './connect';
-import { choose, confirm, keep, type Dialog } from './dialog';
+import { confirm, keep, type Dialog, type Person } from './dialog';
+import { lastBrain, USUAL, useBrain } from './place';
 
 /** What everybody should know before they connect an agent. */
 export const CONNECTED = 'What a connected agent reads in the brain goes to '
@@ -35,10 +36,10 @@ export function describe(plan: Change[]): string[] {
 }
 
 /** The folder for the brain. It fills up, so it must not hold other things. */
-async function chooseVault(args: Args, { ask }: Dialog): Promise<string> {
-   const vault = givenVault(args) ?? (ask
-      ? realPath(await ask('A new folder for the brain [~/brain]: ')
-         || '~/brain')
+async function chooseVault(args: Args, { person }: Dialog): Promise<string> {
+   const vault = givenVault(args) ?? (person
+      ? realPath(await person.text('Which folder is the brain for? It needs '
+         + 'one of its own.', lastBrain() ?? USUAL))
       : vaultOf(args));
    const inside: string[] = await readdir(vault).catch(() => []);
    if (inside.length && !inside.includes(C.DATA_DIR)) {
@@ -65,38 +66,38 @@ async function chatsHere(saved: string[]): Promise<Map<string, string>> {
 }
 
 /** Ask who does the thinking. Nobody is assumed to agree to anything. */
-async function chooseModel(dialog: Dialog): Promise<string> {
+async function chooseModel(person: Person): Promise<string> {
    const offers = [
       ...thinkersHere().flatMap(({ offer }) => Object.entries(offer)),
       ...(await localModels()).map((name) =>
          [`ollama:${name}`, `${name}, on Ollama`]),
       ['off', 'Nobody. Projects and notes are filed by rule, chats wait'],
    ];
-   const [model] = await choose(dialog, 'Who should do the thinking?', offers,
-      ([setting, name]) => `${name}. ${whereItGoes(setting)}`);
-   return model;
+   const place = await person.one('Who should do the thinking?', offers
+      .map(([setting, name]) => `${name}. ${whereItGoes(setting)}`));
+   return offers[place][0];
 }
 
 /** The settings, from the command line and from the person. */
 async function chooseSettings(
    args: Args, store: DiskStore, dialog: Dialog,
 ): Promise<{ config: Config; reads: string[] }> {
-   const { ask } = dialog;
-   const config = ask
+   const { person } = dialog;
+   const config = person
       ? overlay(args, readConfig(await store.read(C.CONFIG_PATH)))
       : await configOf(args, store);
    const { sources } = config;
    const names = await chatsHere(sources.chats);
    if (!args.flags.has('chats')) {
-      sources.chats = await keep(dialog, 'Chats it can read:',
+      sources.chats = await keep(dialog, 'Which chats can it read?',
          [...names.keys()], (folder) => names.get(folder) ?? folder);
    }
-   if (ask && !args.flags.has('model')) {
-      config.model = await chooseModel(dialog);
+   if (person && !args.flags.has('model')) {
+      config.model = await chooseModel(person);
    }
-   if (ask && !sources.projects.length) {
-      const folder = await ask('\nThe folder with your projects, or Enter for '
-         + 'none: ');
+   if (person && !sources.projects.length) {
+      const folder = await person.text('Which folder are your projects in? '
+         + 'Press Enter for none.', '');
       if (folder) sources.projects = [realPath(folder)];
    }
    return { config, reads: [
@@ -113,15 +114,16 @@ export async function setup(
    const { config, reads } = await chooseSettings(args, store, dialog);
    const all = await planConnect(serverArgs(vault), agents());
    const open = all.filter(({ done, why }) => !done && !why);
-   const kept = await keep(dialog, 'Agents that can search the brain:', open,
+   const kept = await keep(dialog, 'Which agents can search the brain?', open,
       ({ agent }) => agent);
    const plan = all.filter((one) => !open.includes(one) || kept.includes(one));
-   ['', `The brain: ${vault}`, 'It reads:',
-      ...reads.map((line) => `  ${line}`),
+   dialog.say([`The brain: ${vault}`, 'It reads:',
+      ...reads.length ? reads.map((line) => `  ${line}`) : ['  nothing yet'],
       `Thinking: ${config.model}. ${whereItGoes(config.model)}`,
-      ...describe(plan), CONNECTED].forEach((line) => { dialog.say(line); });
+      ...describe(plan), CONNECTED].join('\n'));
    if (!await confirm(dialog, args.flags.has('yes'))) return null;
    await store.write(C.CONFIG_PATH, JSON.stringify(config, null, 2));
    await make(plan, dialog.say);
+   useBrain(vault);
    return vault;
 }

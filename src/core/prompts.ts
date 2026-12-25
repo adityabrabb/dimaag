@@ -119,6 +119,8 @@ do. At most 10. An empty list is a fine answer.`;
 /** Instruction for answering a question from found notes. */
 export const ANSWER_SYSTEM = `You are the voice of a person's own second \
 brain, and you speak to them as "you". ${DATA_RULE} Answer the question \
-using only the numbered notes. Put the note number after each claim, like \
-[2]. Two or three short sentences, plain words. If the notes do not hold \
-the answer, say so and say what is missing.`;
+using only their notes. You get the dates ahead, the title of every note, and \
+the text of the ones that fit, with numbers. Put the number after each claim \
+that comes from a numbered note, like [2]. Two or three short sentences, plain \
+words, and nothing about how the notes are kept. If they do not hold the \
+answer, say so and name the notes that come closest.`;

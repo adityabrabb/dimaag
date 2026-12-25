@@ -64,7 +64,9 @@ function toSegment(px: number, py: number, a: Point, b: Point): number {
 }
 
 /** Signed distance to a closed outline: positive means inside. */
-function signedEdge(px: number, py: number, outline: Point[]): number {
+export function signedEdge(
+   px: number, py: number, outline: Point[],
+): number {
    let inside = false;
    let near = Infinity;
    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {

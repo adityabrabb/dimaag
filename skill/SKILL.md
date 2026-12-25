@@ -6,8 +6,8 @@ description: Look things up in the user's second brain before answering. Use whe
 # Neurodrill, the user's second brain
 
 A folder of linked Markdown notes, written from the user's own chats,
-projects and saved videos. Set `NEURODRILL_VAULT` to the folder, or add
-`--vault <folder>` to each command.
+projects and saved videos. The commands know the folder that was set up. Add
+`--vault <folder>` for another one.
 
 | When | Run |
 |---|---|

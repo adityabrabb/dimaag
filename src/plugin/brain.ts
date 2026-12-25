@@ -1,14 +1,16 @@
 // The plugin's hold on the brain: its notes, its brief, its settings.
 import type { App, TFile } from 'obsidian';
-import { ask, look, noteReading, type Answer } from '../core/ask';
+import {
+   ask, look, noteReading, type Answer, type Reading,
+} from '../core/ask';
 import { readConfig, suggested } from '../core/config';
 import * as C from '../core/constants';
 import { fill, readData, readPages, type FillResult } from '../core/fill';
-import { pickModel } from '../core/model';
+import { modelIfAny, pickModel } from '../core/model';
 import { inboxPages, remember } from '../core/remember';
 import { daysBetween, dayOf } from '../core/text';
 import type {
-   Brief, Config, Hit, Kind, Model, Page, Tell,
+   Brief, Config, Hit, Kind, Page, Tell,
 } from '../core/types';
 import { CLASSIC } from './classic';
 import type { NoteCell } from './head';
@@ -18,14 +20,6 @@ import { VaultStore } from './vault-store';
 const FRESH_DAYS = 30;
 /** A head of your own, kept with your notes and never sent anywhere. */
 const HEAD_PATH = `${C.DATA_DIR}/head.json`;
-
-/** One reading of the brain, by the person or by an agent. */
-export interface Reading {
-   at: string;
-   who: string;
-   question: string;
-   pages: string[];
-}
 
 /** Everything the view needs, without knowing where it is kept. */
 export class Brain {
@@ -116,21 +110,21 @@ export class Brain {
 
    /** Notes that match a question, straight away. */
    async look(question: string): Promise<Hit[]> {
-      const hits = look(await this.readable(), question);
+      const { hits } = look(await this.readable(), question);
       await noteReading(this.store, question, hits, 'you');
       this.seen = await this.store.changed(C.ACTIVITY_PATH);
       return hits;
    }
 
+   /** True when a model can answer, also about the brain as a whole. */
+   get thinks(): boolean {
+      return this.pages.length > 0 && modelIfAny(this.config.model) !== null;
+   }
+
    /** The answer in words, when a model is on. */
    async answer(question: string): Promise<Answer> {
-      let model: Model | null = null;
-      try {
-         model = pickModel(this.config.model);
-      } catch {
-         // ----- a model that is gone still leaves the quotes
-      }
-      return ask(await this.readable(), question, model);
+      return ask(await this.readable(), question,
+         modelIfAny(this.config.model), this.brief?.due);
    }
 
    /** Save a line for the next refresh. */

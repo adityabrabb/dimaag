@@ -3,6 +3,7 @@ import { readConfig, realPath } from '../core/config';
 import * as C from '../core/constants';
 import type { DiskStore } from '../core/store';
 import type { Config } from '../core/types';
+import { hasBrain, lastBrain } from './place';
 
 const WHO = `Who should do the thinking? Add one of these:
   --model haiku          your Claude login, so the text goes to Anthropic
@@ -50,10 +51,22 @@ export function givenVault(args: Args): string | null {
    return vault ? realPath(vault) : null;
 }
 
-/** The vault folder, for commands that cannot do without. */
+/** The vault folder: the one that was named, or else the last one set up. */
 export function vaultOf(args: Args): string {
-   const vault = givenVault(args);
-   if (!vault) throw new Error('Which vault? Add --vault <folder>.');
+   const vault = givenVault(args) ?? lastBrain();
+   if (!vault) {
+      throw new Error('Which vault? Run neurodrill setup to make one, or add '
+         + '--vault <folder>.');
+   }
+   return vault;
+}
+
+/** The vault folder, for commands that read what is in it already. */
+export function brainOf(args: Args): string {
+   const vault = vaultOf(args);
+   if (!hasBrain(vault)) {
+      throw new Error(`There is no brain in ${vault}. Run neurodrill setup.`);
+   }
    return vault;
 }
 

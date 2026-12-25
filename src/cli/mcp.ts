@@ -60,7 +60,7 @@ async function call(
       const question = asText(args.question);
       const pages = [...await readPages(store),
          ...await inboxPages(store)];
-      const hits = look(pages, question);
+      const { hits } = look(pages, question);
       await noteReading(store, question, hits, 'agent');
       return hits.map((h, i) => `[${i + 1}] ${h.page.path} `
          + `(${h.page.last || 'no date'})\n${h.quote}`).join('\n\n')
@@ -105,7 +105,7 @@ export async function serve(store: Store): Promise<void> {
          send({ id, result: {
             protocolVersion: params?.protocolVersion ?? PROTOCOL,
             capabilities: { tools: {} },
-            serverInfo: { name: 'neurodrill', version: '0.3.0' } } });
+            serverInfo: { name: 'neurodrill', version: '0.4.0' } } });
       } else if (method === 'ping') {
          send({ id, result: {} });
       } else if (method === 'tools/list') {

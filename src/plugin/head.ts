@@ -1,6 +1,7 @@
 // Draws a head whose cells are cut from real numbers.
 import { carve, scatter, smooth, type Cell, type Point } from '../core/layout';
 import { PARTS } from '../core/constants';
+import { plotsFor } from '../core/skull';
 import type { Kind } from '../core/types';
 import { SCENES, TITLE } from './art';
 import type { Portrait } from './portrait';
@@ -188,12 +189,8 @@ export class Head {
       const { skull, home } = this.art;
       draw(this.camera, 'path', { class: 'neurodrill-ink neurodrill-web',
          d: smooth(skull) });
-      // ----- The square root keeps one busy part from filling the skull,
-      // ----- and the floor keeps an empty part big enough to click.
-      const FLOOR = 3.2;
-      const cut = carve(skull, PARTS.map((p) => ({
-         share: FLOOR + Math.sqrt(sizes[p.kind] ?? 0), at: home[p.kind],
-      })), { gap: 46, round: 34, detail: 120, rounds: 90 });
+      const cut = carve(skull, plotsFor(sizes, home),
+         { gap: 46, round: 34, detail: 120, rounds: 90 });
       PARTS.forEach((part, i) => this.drawPart(part.kind, part.folder,
          sizes[part.kind] ?? 0, cut[i]));
    }

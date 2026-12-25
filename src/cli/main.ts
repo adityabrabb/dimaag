@@ -1,27 +1,35 @@
 // The command line: every command, and what it prints.
+import { spawn } from 'node:child_process';
 import { agents } from '../core/agents';
-import { look, noteReading } from '../core/ask';
 import * as C from '../core/constants';
-import { fill, readData, readPages } from '../core/fill';
-import { pickModel, whereItGoes } from '../core/model';
-import { inboxPages, remember } from '../core/remember';
+import { readConfig } from '../core/config';
+import { fill, readData } from '../core/fill';
+import { modelIfAny, pickModel, whereItGoes } from '../core/model';
+import { remember } from '../core/remember';
 import { hideSecrets } from '../core/secrets';
 import { DiskStore } from '../core/store';
 import { daysBetween, dayOf } from '../core/text';
-import type { Brief } from '../core/types';
-import { configOf, parse, vaultOf, type Args } from './args';
+import type { Brief, Hit } from '../core/types';
+import { answerPerson, answerProgram } from './answer';
+import {
+   brainOf, configOf, overlay, parse, vaultOf, type Args,
+} from './args';
 import {
    make, planConnect, planDisconnect, serverArgs, type Change,
 } from './connect';
-import { confirm, terminal } from './dialog';
+import { confirm, Stopped, terminal, work, type Dialog } from './dialog';
+import { home, type Command } from './home';
 import { serve } from './mcp';
+import { harmless } from './paint';
+import { lastBrain, useBrain } from './place';
 import { CONNECTED, describe, setup } from './setup';
 
 const HELP = `neurodrill: a second brain that fills itself
 
+  neurodrill           opens the brain: search it like the web
   neurodrill setup     finds your AI agents, asks what to use, does the rest
 
-  neurodrill fill      --vault <folder> [--projects <folder>] [--notes <path>]
+  neurodrill fill      [--vault <folder>] [--projects <folder>] [--notes <path>]
                        [--chats <folder>] [--graphs <folder>] [--owner <name>]
                        [--model haiku|sonnet|codex|opencode|ollama:<name>|off]
                        [--jobs 4]
@@ -32,11 +40,16 @@ const HELP = `neurodrill: a second brain that fills itself
   neurodrill disconnect [agent...] [--yes]
   neurodrill mcp       [--vault <folder>]
 
-Settings are saved in the vault, so later runs only need --vault.
-Set NEURODRILL_VAULT to leave that out as well.`;
+Setup remembers the folder, and the vault holds its own settings. Use --vault
+or NEURODRILL_VAULT for another brain.`;
+
+/** How each system opens a folder. */
+const OPENERS: Partial<Record<NodeJS.Platform, string>> = {
+   win32: 'explorer', darwin: 'open',
+};
 
 /** Fill the vault and report in a few lines. */
-async function runFill(args: Args): Promise<void> {
+async function runFill(args: Args, dialog: Dialog): Promise<void> {
    if (args.words.length) {
       throw new Error(`What is "${args.words[0]}"? Every folder needs a `
          + 'flag in front of it.');
@@ -45,43 +58,42 @@ async function runFill(args: Args): Promise<void> {
    const config = await configOf(args, store);
    const model = pickModel(config.model);
    await store.write(C.CONFIG_PATH, JSON.stringify(config, null, 2));
-   console.error(`${model ? `Thinking with ${model.label}.`
+   if (!lastBrain()) useBrain(store.folder);
+   const busy = work(dialog);
+   busy.tell(`${model ? `Thinking with ${model.label}.`
       : 'No model. Filing by rule only.'} ${whereItGoes(config.model)}`);
-   let last = '';
-   const result = await fill(config, store, model, (what, done, total) => {
-      const line = total ? `${what}: ${done} of ${total}` : what;
-      if (line !== last) console.error(line);
-      last = line;
+   const { pages, brief, failed } = await fill(config, store, model,
+      busy.tell).catch((error: unknown) => {
+      busy.end('That did not work');
+      throw error;
    });
-   const { counts } = result.brief;
-   console.log(`${result.pages} pages: ` + C.PARTS
-      .filter((p) => counts[p.kind])
-      .map((p) => `${counts[p.kind]} ${p.folder.toLowerCase()}`).join(', '));
-   if (result.failed.length) {
-      console.log(`${result.failed.length} pieces could not be read:\n`
-         + result.failed.slice(0, 5).join('\n'));
+   busy.end(`${pages} ${pages === 1 ? 'page' : 'pages'}: ` + C.PARTS
+      .filter(({ kind }) => brief.counts[kind])
+      .map(({ kind, folder }) =>
+         `${brief.counts[kind]} ${folder.toLowerCase()}`).join(', '));
+   if (failed.length) {
+      dialog.say([`${failed.length} pieces could not be read:`,
+         ...failed.slice(0, 5)].join('\n'));
       process.exitCode = 2;
    }
 }
 
-/** Print the notes that answer a question, for a person or an agent. */
-async function runAsk(args: Args): Promise<void> {
+/** Answer a question, in words for a person and with notes for a program. */
+async function runAsk(args: Args, dialog: Dialog): Promise<Hit[]> {
    const question = args.words.join(' ');
    if (!question) throw new Error('Ask something: neurodrill ask "..."');
-   const store = new DiskStore(vaultOf(args));
-   const limit = Number(args.flags.get('limit')?.[0] ?? 6);
-   const pages = [...await readPages(store), ...await inboxPages(store)];
-   const hits = look(pages, question, limit);
-   await noteReading(store, question, hits, 'terminal');
-   if (!hits.length) console.log('Nothing in the brain about that yet.');
-   hits.forEach((hit, i) => console.log(`[${i + 1}] ${hit.page.path}`
-      + `${hit.page.last ? ` (${hit.page.last})` : ''}\n    `
-      + hideSecrets(hit.quote)));
+   const store = new DiskStore(brainOf(args));
+   if (!dialog.person) {
+      const limit = args.flags.get('limit')?.[0];
+      return answerProgram(store, question, limit ? Number(limit) : undefined);
+   }
+   const { model } = overlay(args, readConfig(await store.read(C.CONFIG_PATH)));
+   return answerPerson(store, question, modelIfAny(model), dialog);
 }
 
-/** Print what matters today. */
-async function runToday(args: Args): Promise<void> {
-   const store = new DiskStore(vaultOf(args));
+/** Say what matters today. */
+async function runToday(args: Args, dialog: Dialog): Promise<void> {
+   const store = new DiskStore(brainOf(args));
    const brief = await readData<Brief | null>(store, C.BRIEF_PATH, null);
    if (!brief) throw new Error('The brain is empty. Run: neurodrill fill');
    const today = dayOf(new Date());
@@ -93,59 +105,94 @@ async function runToday(args: Args): Promise<void> {
       ...brief.leads.slice(0, 3).map((l) =>
          `forgot: ${l.a} + ${l.b}. ${l.why}`),
    ];
-   console.log(hideSecrets(lines.join('\n')) || 'Nothing pressing.');
+   dialog.say(harmless(hideSecrets(lines.join('\n'))) || 'Nothing pressing.');
 }
 
 /** Save a sentence into the inbox for the next fill. */
-async function runRemember(args: Args): Promise<void> {
+async function runRemember(args: Args, dialog: Dialog): Promise<void> {
    const text = args.words.join(' ');
    if (!text) throw new Error('Say what to remember.');
-   const store = new DiskStore(vaultOf(args));
-   console.log(`Saved to ${await remember(store, text)}`);
+   const store = new DiskStore(brainOf(args));
+   dialog.say(`Saved to ${await remember(store, text)}`);
 }
 
 /** Show what will change in the settings of other agents, and do it. */
 async function change(
-   plan: Change[], args: Args, warning = '',
+   plan: Change[], args: Args, dialog: Dialog, warning = '',
 ): Promise<void> {
-   const dialog = terminal();
-   [...describe(plan), warning].filter(Boolean)
-      .forEach((line) => { dialog.say(line); });
+   dialog.say([...describe(plan), warning].filter(Boolean).join('\n'));
    if (!plan.some(({ done, why }) => !done && !why)) {
       dialog.say('Nothing to change.');
    } else if (await confirm(dialog, args.flags.has('yes'))
       && !await make(plan, dialog.say)) process.exitCode = 2;
 }
 
-/** Set everything up, then fill the brain for the first time. */
-async function runSetup(args: Args): Promise<void> {
-   const vault = await setup(args, terminal());
-   if (vault) await runFill(parse(['--vault', vault]));
+/** Let agents search the brain. */
+async function runConnect(args: Args, dialog: Dialog): Promise<void> {
+   await change(await planConnect(serverArgs(vaultOf(args)), agents(),
+      args.words), args, dialog, CONNECTED);
+}
+
+/** Set everything up, fill the brain for the first time, and open it. */
+async function runSetup(args: Args, dialog: Dialog): Promise<void> {
+   const vault = await setup(args, dialog);
+   if (!vault) return;
+   await runFill(parse(['--vault', vault]), dialog);
+   await runHome(vault, dialog);
+}
+
+/** Open the brain, where there is somebody to look at it. */
+async function runHome(vault: string, dialog: Dialog): Promise<void> {
+   if (!dialog.person) return;
+   const open = (path: string): void => {
+      spawn(OPENERS[process.platform] ?? 'xdg-open', [path],
+         { detached: true, stdio: 'ignore' })
+         .on('error', () => { dialog.say(path); }).unref();
+   };
+   const args = (...words: string[]): Args =>
+      ({ words, flags: new Map([['vault', [vault]]]) });
+   const commands: Record<string, Command> = {
+      today: { does: 'what is due, unfinished or forgotten',
+         run: () => runToday(args(), dialog) },
+      fill: { does: 'read what is new in your chats and projects',
+         run: () => runFill(args(), dialog) },
+      remember: { does: 'save something: /remember the client wants blue',
+         run: (rest) => runRemember(args(rest), dialog) },
+      connect: { does: 'let your AI agents search the brain',
+         run: () => runConnect(args(), dialog) },
+      open: { does: 'open the folder with the notes',
+         run: async () => { open(vault); } },
+      quit: { does: 'close it', run: async () => undefined },
+   };
+   await home(new DiskStore(vault), dialog,
+      (question) => runAsk(args(question), dialog), open, commands);
 }
 
 /** Pick the command and run it. */
 async function main(): Promise<void> {
    const [command, ...rest] = process.argv.slice(2);
-   if (rest.includes('--help')) {
+   const dialog = terminal();
+   if (rest.includes('--help') || (!command && !dialog.person)) {
       console.log(HELP);
       return;
    }
    const args = parse(rest);
-   if (command === 'setup') await runSetup(args);
-   else if (command === 'fill') await runFill(args);
-   else if (command === 'ask') await runAsk(args);
-   else if (command === 'today') await runToday(args);
-   else if (command === 'remember') await runRemember(args);
-   else if (command === 'connect') {
-      await change(await planConnect(serverArgs(vaultOf(args)), agents(),
-         args.words), args, CONNECTED);
-   } else if (command === 'disconnect') {
-      await change(await planDisconnect(agents(), args.words), args);
+   if (!command) {
+      const vault = process.env.NEURODRILL_VAULT ? brainOf(args) : lastBrain();
+      await (vault ? runHome(vault, dialog) : runSetup(args, dialog));
+   } else if (command === 'setup') await runSetup(args, dialog);
+   else if (command === 'fill') await runFill(args, dialog);
+   else if (command === 'ask') await runAsk(args, dialog);
+   else if (command === 'today') await runToday(args, dialog);
+   else if (command === 'remember') await runRemember(args, dialog);
+   else if (command === 'connect') await runConnect(args, dialog);
+   else if (command === 'disconnect') {
+      await change(await planDisconnect(agents(), args.words), args, dialog);
    } else if (command === 'mcp') await serve(new DiskStore(vaultOf(args)));
    else console.log(HELP);
 }
 
 main().catch((error: Error) => {
-   console.error(error.message);
+   if (!(error instanceof Stopped)) console.error(error.message);
    process.exitCode = 1;
 });

@@ -206,10 +206,11 @@ export class HeadView extends ItemView {
       const list = hits.map((hit) => ({ title: hit.page.title,
          path: hit.page.path, note: clip(hit.quote, 110) }));
       this.bubble.say({ kicker: question, list, choices: [back],
-         head: hits.length ? 'Let me think.' : 'Nothing in here about that.',
-         body: hits.length ? undefined : 'Tell me about it, and I will '
-            + 'know next time.' });
-      if (!hits.length) return;
+         head: hits.length || brain.thinks ? 'Let me think.'
+            : 'Nothing in here about that.',
+         body: hits.length || brain.thinks ? undefined
+            : 'Tell me about it, and I will know next time.' });
+      if (!hits.length && !brain.thinks) return;
       this.head?.think(true);
       const answer = await brain.answer(question);
       if (turn !== this.asked) return;

@@ -16,8 +16,10 @@ const STOP = new Set((
    + 'everything thing things lot etc ok okay please'
 ).split(' '));
 
-const WORD = new RegExp("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_'’.-]*"
-   + '[\\p{L}\\p{M}\\p{N}]|[\\p{L}\\p{N}]', 'gu');
+/** A word may end in symbols, as C++ and C# do. */
+const WORD = new RegExp("(?:[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_'’.-]*"
+   + '[\\p{L}\\p{M}\\p{N}]|[\\p{L}\\p{N}])(?:[+#]{1,2}(?![\\p{L}\\p{N}+#]))?',
+   'gu');
 const MIN_WORD = 3;
 /** A "<" that could open a tag, with the backslashes in front of it. */
 const TAG = /(\\*)<(?=[a-z/!?])/gi;
@@ -59,12 +61,12 @@ export function stem(word: string): string {
 }
 
 /** Meaningful words of a string, in order, stemmed and lower-cased. */
-export function words(text: string): string[] {
+export function words(text: string, least = MIN_WORD): string[] {
    const out: string[] = [];
    for (const match of text.matchAll(WORD)) {
       const low = match[0].replace(/['’]s$/, '').toLowerCase();
-      if (low.length < MIN_WORD && !/\p{Lo}/u.test(low)) continue;
-      if (STOP.has(low) || /^[\d.,:%-]+$/.test(low)) continue;
+      if (low.length < least && !/\p{Lo}|[+#]$/u.test(low)) continue;
+      if (STOP.has(low) || /^[\d.,:%+#-]+$/.test(low)) continue;
       out.push(stem(low));
    }
    return out;
